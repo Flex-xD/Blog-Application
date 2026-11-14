@@ -1,3 +1,4 @@
+
 import * as React from 'react';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -22,7 +23,7 @@ import Navbar from '@/pages/NormalComponents/Navbar';
 import apiClient from '@/utility/axiosClient';
 import { AUTH_ENDPOINTS, BLOG_ENDPOINTS } from '@/constants/constants';
 import { toast } from 'sonner';
-import FollowModal from '../ProfileComponents/followersAndFollowingModal';
+import FollowListDialog from '../ProfileComponents/followersAndFollowingModal';
 import { EditProfileModal } from '../ProfileComponents/EditProfileModal';
 import useFollowOrUnfollowMutation from '@/customHooks/Follow&Unfollow';
 import useUnsaveBlogMutation from '@/customHooks/unsaveBlog';
@@ -30,6 +31,7 @@ import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { useAppStore } from '@/store';
 import { useNavigate } from 'react-router-dom';
+import type { AxiosError } from 'axios';
 
 interface UserProfileProps {
     user: IUser;
@@ -40,13 +42,8 @@ interface UserProfileProps {
     currentUserId?: string;
 }
 
-interface SavedBlogResponse {
-    _id: string;
-}
-
-// Fetch saved blogs
 const useSavedBlogs = (userId: string, enabled: boolean) =>
-    useQuery<IBlog[]>({
+    useQuery<IBlog[], AxiosError>({
         queryKey: QUERY_KEYS.BLOGS.SAVED(userId),
         queryFn: async () => {
             const { data } = await apiClient.get(BLOG_ENDPOINTS.USER_SAVED_BLOGS);
@@ -54,6 +51,9 @@ const useSavedBlogs = (userId: string, enabled: boolean) =>
         },
         enabled: Boolean(userId) && enabled,
     });
+
+const idOf = (person: string | IUser): string =>
+    typeof person === 'string' ? person : person._id;
 
 export const UserProfile: React.FC<UserProfileProps> = ({
     user: initialUser,
@@ -134,10 +134,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({
             return;
         }
 
-        const following = user.followers.some(f =>
-            typeof f === 'string'
-                ? f === currentUserId
-                : f._id === currentUserId
+        const following = (user.followers as (string | IUser)[]).some(
+            follower => idOf(follower) === currentUserId
         );
 
         setIsFollowing(following);
@@ -208,15 +206,19 @@ export const UserProfile: React.FC<UserProfileProps> = ({
         );
 
         try {
-            await followAndUnfollowFn(previousState);
+            await followAndUnfollowFn({
+                targetUserId: user._id,
+                currentUserId,
+                isCurrentlyFollowing: previousState,
+            });
+
+            const followerIds = (
+                user.followers as (string | IUser)[]
+            ).map(idOf);
 
             const updatedFollowers = previousState
-                ? user.followers.filter(f =>
-                    typeof f === 'string'
-                        ? f !== currentUserId
-                        : f._id !== currentUserId
-                )
-                : [...user.followers, currentUserId];
+                ? followerIds.filter(id => id !== currentUserId)
+                : [...followerIds, currentUserId];
 
             setUser(prev => ({
                 ...prev,
@@ -269,14 +271,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
         setIsFollowModalOpen(true);
     };
 
-    const handleCloseModal = () => {
-        setIsFollowModalOpen(false);
-
-        setTimeout(() => {
-            setModalUsers([]);
-            setModalTitle('');
-        }, 300);
-    };
+    const handleCloseModal = () => setIsFollowModalOpen(false);
 
     const handleLogout = async () => {
         try {
@@ -353,12 +348,12 @@ export const UserProfile: React.FC<UserProfileProps> = ({
             <Navbar />
 
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 min-h-screen">
-                <FollowModal
+                <FollowListDialog
                     currentUser={user}
                     isOpen={isFollowModalOpen}
                     onClose={handleCloseModal}
                     title={modalTitle}
-                    followedUsers={modalUsers}
+                    users={modalUsers}
                 />
 
                 <EditProfileModal
@@ -649,7 +644,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({
         </>
     );
 };
-
 
 const ProfileSkeleton = () => (
     <>

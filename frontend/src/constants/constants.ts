@@ -10,6 +10,10 @@ export const AUTH_ENDPOINTS = {
     GET_USER_DATA: `${BASE_URL}/user/user-data`,
 };
 
+export const USER_ENDPOINTS = {
+    BY_ID:(userId:string) => `/user/${userId}`,
+};
+
 export const BLOG_ENDPOINTS = {
     CREATE_BLOG: `${BASE_URL}/blog/create`,
     USER_FEED: `${BASE_URL}/blog/feed`,
@@ -18,9 +22,8 @@ export const BLOG_ENDPOINTS = {
     AI_ENHCANCEMENT: `${BASE_URL}/llm/ai-enhancing`,
     SAVE_BLOG: (blogId: string) => `${BASE_URL}/blog/${blogId}/save-blog`,
     POPULAR: `${BASE_URL}/blog/popular-blogs`,
-    SINGLE_BLOG:(blogId:string) => `${BASE_URL}/blog/${blogId}` ,
+    SINGLE_BLOG: (blogId: string) => `${BASE_URL}/blog/${blogId}`,
 
-    // Public endpoint for the landing page
     FEATURED: `${BASE_URL}/blog/featured`,
 
     DELETE_USER_BLOG: (blogId: string) =>
@@ -46,4 +49,5 @@ export const SOCIAL_ENDPOINTS = {
     UPDATE_PROFILE_PICTURE: `${BASE_URL}/social/update-profile-picture`,
     SEARCH_USERS: `${BASE_URL}/social/search-users`,
     TRENDING_TOPICS: `${BASE_URL}/social/trending-topics`,
+    PUBLIC_PROFILE: (userId: string) => `${BASE_URL}/user/${userId}`,
 };

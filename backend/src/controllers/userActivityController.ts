@@ -1,36 +1,89 @@
 import { StatusCodes } from "http-status-codes";
 import { sendError, sendResponse } from "../utils/helperFunction";
 import { IAuthRequest } from "../middleware/authMiddleware";
-import { Response } from "express";
+import { Request, Response } from "express";
 import User, { IUser } from "../models/userModel";
 import mongoose, { Types } from "mongoose";
 import { isValidObjectId, logger } from "../utils";
 
-
 export const getUserInfo = async (req: IAuthRequest, res: Response) => {
     try {
         const { userId } = req;
-        const response = await User.findById(userId).populate("userBlogs").populate("saves").populate("following followers") as IUser;
+
+        const response = await User.findById(userId)
+            .select("-password")
+            .populate("userBlogs")
+            .populate("saves")
+            .populate({
+                path: "following followers",
+                select: "username bio profilePicture"
+            }) as IUser;
 
         if (!response) return sendResponse(res, {
             statusCode: StatusCodes.BAD_REQUEST,
             success: false,
             msg: "There was an issue fetching user data !"
-        })
+        });
+
         sendResponse(res, {
             statusCode: StatusCodes.OK,
             success: true,
             msg: "User data fetched successfully !",
             data: response
-        })
+        });
     } catch (error) {
         console.log({ error });
         return sendError(res, { error });
     }
-}
+};
 
-async function withTransactionRetry(fn: (session: mongoose.ClientSession) => Promise<any>, maxRetries = 3) {
+export const getUserById = async (req: Request, res: Response) => {
+    try {
+        const param = req.params.userId;
+        const userId = typeof param === "string" ? param : "";
+
+        if (!userId || !isValidObjectId(userId)) {
+            return sendResponse(res, {
+                statusCode: StatusCodes.BAD_REQUEST,
+                success: false,
+                msg: "Invalid user id"
+            });
+        }
+
+        const user = await User.findById(userId)
+            .select("-password -email")
+            .populate("userBlogs")
+            .populate({
+                path: "followers following",
+                select: "username bio profilePicture"
+            });
+
+        if (!user) {
+            return sendResponse(res, {
+                statusCode: StatusCodes.NOT_FOUND,
+                success: false,
+                msg: "User not found"
+            });
+        }
+
+        return sendResponse(res, {
+            statusCode: StatusCodes.OK,
+            success: true,
+            msg: "User fetched successfully !",
+            data: user
+        });
+    } catch (error) {
+        logger.error({ error });
+        return sendError(res, { error });
+    }
+};
+
+async function withTransactionRetry(
+    fn: (session: mongoose.ClientSession) => Promise<any>,
+    maxRetries = 3
+) {
     const session = await mongoose.startSession();
+
     try {
         for (let attempt = 0; attempt < maxRetries; attempt++) {
             try {
@@ -40,8 +93,12 @@ async function withTransactionRetry(fn: (session: mongoose.ClientSession) => Pro
                 return result;
             } catch (err: any) {
                 await session.abortTransaction();
+
                 // Only retry for transient errors
-                if (!err.errorLabels?.includes("TransientTransactionError") || attempt === maxRetries - 1) {
+                if (
+                    !err.errorLabels?.includes("TransientTransactionError") ||
+                    attempt === maxRetries - 1
+                ) {
                     throw err;
                 }
             }
@@ -103,7 +160,6 @@ export const followOtherUsers = async (req: IAuthRequest, res: Response) => {
     }
 };
 
-// Unfollow user controller
 export const unfollowOtherUsers = async (req: IAuthRequest, res: Response) => {
     const { userId } = req;
     const { userToUnfollowId } = req.params;
@@ -155,6 +211,3 @@ export const unfollowOtherUsers = async (req: IAuthRequest, res: Response) => {
         sendError(res, { error });
     }
 };
-
-
-

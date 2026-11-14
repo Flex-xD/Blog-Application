@@ -818,6 +818,7 @@ export const userFollowingBlogsController = async (req: IAuthRequest, res: Respo
         });
     }
 };
+
 export const getPopularBlogsController = async (req: IAuthRequest, res: Response) => {
     try {
         const { page = "1", limit = "10" } = req.query as { page?: string; limit?: string };
@@ -1025,7 +1026,7 @@ export const commentOnBlog = async (req: IAuthRequest, res: Response) => {
         }
         const userComment: TUserComment = {
             commentAuthor: {
-                _id: userId as unknown as mongoose.Types.ObjectId,
+                _id: userId  as unknown as mongoose.Types.ObjectId,
                 profilePicture: user.profilePicture?.url ? user?.profilePicture?.url : "",
                 username: user.username
             },

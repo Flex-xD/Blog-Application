@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import HomePage from './pages/Home';
 import Auth from './pages/AUTH';
 import { UserProfilePage } from './pages/PROFILE';
+import { PublicProfilePage } from './pages/PROFILE/PublicProfile';
 import Feed from './pages/FEED';
 import Social from './pages/Social';
 import PostPage from './pages/POST';
@@ -41,6 +42,12 @@ const App = () => {
       isPrivate: true,
       redirectTo: '/auth',
       element: <UserProfilePage />
+    },
+    {
+      path: '/u/:id',
+      isPrivate: false,
+      redirectTo: '/auth',
+      element: <PublicProfilePage />
     },
     {
       path: '/feed',

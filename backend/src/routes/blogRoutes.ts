@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 import verifyToken from "../middleware/authMiddleware";
 import { upload } from "../middleware/multerMiddleware";

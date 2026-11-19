@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
 import Navbar from "../NormalComponents/Navbar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -9,21 +10,17 @@ import useDebounce from "@/customHooks/useDebounce";
 import useFollowOrUnfollowMutation from "@/customHooks/Follow&Unfollow";
 import useSuggestedUserData from "@/customHooks/SuggestedUserFetching";
 import { useUserProfileData } from "@/customHooks/UserDataFetching";
-import type { IBlog, IUser } from "@/types";
-
-const ProfileModal = lazy(() => import("./SocialComponents/UserProfileModal"));
+import type { IUser } from "@/types";
 
 const PersonRow = ({
     user,
     isFollowing,
     isPending,
-    onOpen,
     onFollow,
 }: {
     user: IUser;
     isFollowing: boolean;
     isPending: boolean;
-    onOpen: (user: IUser) => void;
     onFollow: (userId: string) => void;
 }) => {
     const followers = user.followers.length;
@@ -33,12 +30,11 @@ const PersonRow = ({
 
     return (
         <li className="flex items-center gap-3 py-3.5">
-            {/* The row's subject is the person, so the person is the button — a key
-                reachable target — and Follow is a sibling, never nested inside it. */}
-            <button
-                type="button"
-                onClick={() => onOpen(user)}
-                className="flex min-w-0 flex-1 items-center gap-3 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            {/* The row's subject is the person, so the person is the link — one tab
+                stop, middle-click works — and Follow is a sibling, never nested inside it. */}
+            <Link
+                to={`/u/${user._id}`}
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
                 <Avatar className="h-10 w-10 shrink-0">
                     <AvatarImage src={user.profilePicture?.url} alt="" className="object-cover" />
@@ -50,7 +46,7 @@ const PersonRow = ({
                     <span className="block truncate font-medium">{user.username}</span>
                     <span className="mt-0.5 block truncate text-sm text-muted-foreground">{meta}</span>
                 </span>
-            </button>
+            </Link>
 
             <Button
                 variant="outline"
@@ -96,8 +92,6 @@ const SocialComponent = () => {
     const debouncedQuery = useDebounce(query, 300);
     const [followingIds, setFollowingIds] = useState<string[]>([]);
     const [pendingId, setPendingId] = useState<string | null>(null);
-    const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
-    const [modalOpen, setModalOpen] = useState(false);
 
     useEffect(() => {
         if (userData?.following) setFollowingIds(userData.following.map(String));
@@ -137,11 +131,6 @@ const SocialComponent = () => {
         },
         [followingIds, followMutate, userData?._id]
     );
-
-    const handleOpen = useCallback((user: IUser) => {
-        setSelectedUser(user);
-        setModalOpen(true);
-    }, []);
 
     const isSearching = debouncedQuery.trim().length > 0;
 
@@ -204,7 +193,6 @@ const SocialComponent = () => {
                                     user={user}
                                     isFollowing={followingIds.includes(user._id)}
                                     isPending={pendingId === user._id}
-                                    onOpen={handleOpen}
                                     onFollow={handleFollow}
                                 />
                             ))}
@@ -212,20 +200,6 @@ const SocialComponent = () => {
                     </>
                 )}
             </main>
-
-            <Suspense fallback={null}>
-                {selectedUser && (
-                    <ProfileModal
-                        user={selectedUser}
-                        isOpen={modalOpen}
-                        onClose={() => setModalOpen(false)}
-                        isFollowingUser={followingIds.includes(selectedUser._id)}
-                        handleFollowAndUnfollow={() => handleFollow(selectedUser._id)}
-                        currentUserId={userData?._id}
-                        blogs={selectedUser.userBlogs as unknown as IBlog[]}
-                    />
-                )}
-            </Suspense>
         </>
     );
 };

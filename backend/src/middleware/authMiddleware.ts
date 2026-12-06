@@ -19,7 +19,7 @@ const verifyToken = (req: IAuthRequest, res: Response, next: NextFunction) => {
         }
         const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as { userId: string };
         if (!decoded.userId || !isValidObjectId(decoded.userId)) {
-            sendResponse(res, {
+            return sendResponse(res, {
                 statusCode: StatusCodes.UNAUTHORIZED,
                 success: false,
                 msg: "UserId not found !"

@@ -110,7 +110,7 @@ async function withTransactionRetry(
 
 export const followOtherUsers = async (req: IAuthRequest, res: Response) => {
     const { userId } = req;
-    const { userToFollowId } = req.params;
+    const userToFollowId = String(req.params.userToFollowId);
 
     if (!userToFollowId || !isValidObjectId(userToFollowId)) {
         return sendResponse(res, {
@@ -162,7 +162,7 @@ export const followOtherUsers = async (req: IAuthRequest, res: Response) => {
 
 export const unfollowOtherUsers = async (req: IAuthRequest, res: Response) => {
     const { userId } = req;
-    const { userToUnfollowId } = req.params;
+    const userToUnfollowId = String(req.params.userToUnfollowId);
 
     if (!userToUnfollowId || !isValidObjectId(userToUnfollowId)) {
         return sendResponse(res, {

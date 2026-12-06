@@ -15,7 +15,7 @@ export const followSuggestionForUser = async (req: IAuthRequest, res: Response) 
         const user: IUser | null = await User.findById(userId);
 
         if (!user) {
-            sendResponse(res, {
+            return sendResponse(res, {
                 statusCode: StatusCodes.NOT_FOUND,
                 success: false,
                 msg: "User not found !"

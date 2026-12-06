@@ -211,7 +211,7 @@ export const getUserSavedBlogs = async (req: IAuthRequest, res: Response) => {
 export const deleteUserBlog = async (req: IAuthRequest, res: Response) => {
     try {
         const { userId } = req;
-        const { blogId } = req.params;
+        const blogId = String(req.params.blogId);
 
         if (!userId) {
             return sendResponse(res, {
@@ -409,7 +409,7 @@ export const getFeedController = async (req: IAuthRequest, res: Response) => {
 export const saveBlog = async (req: IAuthRequest, res: Response) => {
     try {
         const { userId } = req;
-        const { blogId } = req.params;
+        const blogId = String(req.params.blogId);
 
         // Validate user authentication
         if (!userId) {
@@ -485,7 +485,7 @@ interface UnsaveBlogResponse {
 export const unsaveBlogController = async (req: IAuthRequest, res: Response) => {
     try {
         const { userId } = req;
-        const { blogId } = req.params;
+        const blogId = String(req.params.blogId);
 
         // Validate user authentication
         if (!userId) {
@@ -607,7 +607,35 @@ export const searchBlogsController = async (req: IAuthRequest, res: Response) =>
         const escapedQuery = query.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
         const regexQuery = new RegExp(`\\b${escapedQuery}\\b`, "i");
 
-       3
+        const followPipeline: PipelineStage[] = [
+            {
+                $match: {
+                    "authorDetails._id": { $in: following },
+                    createdAt: { $lte: new Date() },
+                    $or: [
+                        { title: { $regex: regexQuery } },
+                        { body: { $regex: regexQuery } },
+                    ],
+                },
+            },
+            { $sort: { createdAt: -1 } },
+            { $skip: (pageNum - 1) * followLimit },
+            { $limit: followLimit },
+            {
+                $project: {
+                    title: 1,
+                    image: 1,
+                    body: 1,
+                    createdAt: 1,
+                    likes: 1,
+                    comments: 1,
+                    "authorDetails._id": 1,
+                    "authorDetails.username": 1,
+                    "authorDetails.profilePicture": 1,
+                },
+            },
+        ];
+
         const followBlogs: IBlogWithAuthor[] = await Blog.aggregate<IBlogWithAuthor>(followPipeline);
 
         let randomBlogs: IBlogWithAuthor[] = [];
@@ -746,20 +774,12 @@ export const userFollowingBlogsController = async (req: IAuthRequest, res: Respo
             });
         }
 
-        const following: Types.ObjectId[] = [
-            ...user.following,
-        ];
-        console.log('Following IDs:', following);
-
-        const followingStrings = following.map(id => id.toString());
-
-        const sampleBlog = await Blog.findOne({ "authorDetails._id": { $in: followingStrings } });
-        console.log('Sample blog:', sampleBlog);
+        const following: Types.ObjectId[] = [...user.following];
 
         const followPipeline: PipelineStage[] = [
             {
                 $match: {
-                    "authorDetails._id": { $in: followingStrings },
+                    "authorDetails._id": { $in: following },
                     createdAt: { $lte: new Date() },
                 },
             },
@@ -780,14 +800,13 @@ export const userFollowingBlogsController = async (req: IAuthRequest, res: Respo
                 },
             },
         ];
+
         const followBlogs: IBlogWithAuthor[] = await Blog.aggregate<IBlogWithAuthor>(followPipeline);
-        console.log('Follow blogs:', followBlogs);
 
         const totalFollowBlogs = await Blog.countDocuments({
-            "authorDetails._id": { $in: followingStrings },
+            "authorDetails._id": { $in: following },
             createdAt: { $lte: new Date() },
         });
-        console.log('Total follow blogs:', totalFollowBlogs);
 
         const totalPages = Math.ceil(totalFollowBlogs / limitNum);
 
@@ -902,53 +921,49 @@ export const getPopularBlogsController = async (req: IAuthRequest, res: Response
 };
 
 export const likeOnBlog = async (req: IAuthRequest, res: Response) => {
-    const { userId } = req;
-    const { blogToBeLikedId } = req.params;
-    const session = await mongoose.startSession();
-    session.startTransaction();
     try {
-        if (!isValidObjectId(blogToBeLikedId))
-            if (!blogToBeLikedId) {
-                return sendResponse(res, {
-                    statusCode: StatusCodes.BAD_REQUEST,
-                    success: false,
-                    msg: "Blog to be liked ID is not given !"
-                })
-            }
-        const blog = await Promise.all([
-            Blog.findById({
-                _id: blogToBeLikedId,
-                likes: { $nin: userId }
-            })
-        ])
+        const { userId } = req;
+        const blogToBeLikedId = String(req.params.blogToBeLikedId);
 
-        if (!blog) {
-            const blogExists = await Blog.exists({ _id: blogToBeLikedId });
-            if (!blogExists) {
-                return sendResponse(res, {
-                    statusCode: StatusCodes.NOT_FOUND,
-                    success: false,
-                    msg: "Blog not found !"
-                })
-            }
+        if (!userId) {
+            return sendResponse(res, {
+                statusCode: StatusCodes.UNAUTHORIZED,
+                success: false,
+                msg: "You are unauthorized!",
+            });
         }
 
-        const updatedBlog = await Blog.findByIdAndUpdate(blogToBeLikedId, {
-            $addToSet: { likes: new mongoose.Types.ObjectId(userId) },
-        },
+        if (!isValidObjectId(blogToBeLikedId)) {
+            return sendResponse(res, {
+                statusCode: StatusCodes.BAD_REQUEST,
+                success: false,
+                msg: "Blog ID is not valid !",
+            });
+        }
+
+        // $addToSet keeps a repeated like idempotent instead of duplicating the entry
+        const updatedBlog = await Blog.findByIdAndUpdate(
+            blogToBeLikedId,
+            { $addToSet: { likes: new Types.ObjectId(userId) } },
             { new: true, runValidators: true }
-        )
+        );
+
+        if (!updatedBlog) {
+            return sendResponse(res, {
+                statusCode: StatusCodes.NOT_FOUND,
+                success: false,
+                msg: "Blog not found !",
+            });
+        }
+
         return sendResponse(res, {
             statusCode: StatusCodes.OK,
             success: true,
-            msg: 'Blog liked successfully',
-            data: { likesCount: updatedBlog?.likes.length },
+            msg: "Blog liked successfully",
+            data: { likesCount: updatedBlog.likes.length },
         });
     } catch (error) {
-        await session.abortTransaction();
-        sendError(res, { error });
-    } finally {
-        await session.endSession();
+        return sendError(res, { error });
     }
 }
 
@@ -1013,7 +1028,7 @@ export const commentOnBlog = async (req: IAuthRequest, res: Response) => {
     session.startTransaction();
     try {
         const { userId } = req;
-        const { blogId } = req.params;
+        const blogId = String(req.params.blogId);
         const { commentBody }: { commentBody: string } = req.body;
         const user = await User.findById(userId).session(session)
         if (!user) {
@@ -1150,7 +1165,7 @@ export const getFeaturedBlogs = async (req: Request, res: Response) => {
 
 export const getSingleBlogController = async (req: Request, res: Response) => {
     try {
-        const { blogId } = req.params;
+        const blogId = String(req.params.blogId);
 
         if (!isValidObjectId(blogId)) {
             return sendResponse(res, {

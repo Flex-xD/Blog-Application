@@ -9,7 +9,8 @@ import Social from './pages/Social';
 import PostPage from './pages/POST';
 import WithAuth from './pages/AUTH/AuthComponents/WithAuthWrapper';
 import { useAppStore } from './store';
-import Cookies from 'js-cookie';
+import apiClient from './utility/axiosClient';
+import { AUTH_ENDPOINTS } from './constants/constants';
 
 interface IRoute {
   path: string;
@@ -72,13 +73,10 @@ const App = () => {
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        const token = Cookies.get('token');
-
-        if (token) {
-          useAppStore.getState().setIsAuthenticated(true);
-        } else {
-          useAppStore.getState().setIsAuthenticated(false);
-        }
+        // The auth token now lives in an httpOnly cookie, which JavaScript cannot
+        // read. Ask the API instead: a valid cookie returns the user, otherwise 401.
+        await apiClient.get(AUTH_ENDPOINTS.GET_USER_DATA);
+        useAppStore.getState().setIsAuthenticated(true);
       } catch (error) {
         useAppStore.getState().setIsAuthenticated(false);
       } finally {

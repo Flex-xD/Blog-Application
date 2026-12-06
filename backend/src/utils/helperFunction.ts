@@ -25,6 +25,15 @@ export const sendResponse = <T>(res: Response, { statusCode, success, msg, data 
 }
 
 
+/**
+ * Drops the password hash from a user document before it leaves the server.
+ * Every response that carries a user must go through this.
+ */
+export const toPublicUser = <T extends { password?: string }>(user: T): Omit<T, "password"> => {
+    const { password: _password, ...publicUser } = user;
+    return publicUser;
+}
+
 export const sendError = (res: Response, {
     statusCode = 500,
     message = "Something went wrong",

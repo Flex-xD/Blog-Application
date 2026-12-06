@@ -4,11 +4,30 @@ import bcrypt from "bcryptjs";
 import User, { IUser } from "../models/userModel";
 import { StatusCodes } from "http-status-codes";
 import { authControllerType } from "../types/index.js";
-import { sendError, sendResponse } from "../utils/helperFunction";
+import { sendError, sendResponse, toPublicUser } from "../utils/helperFunction";
 
-const maxage = 3 * 24 * 60 * 60 * 1000;
+// Why: `maxage` was passed to jwt.sign as `expiresIn`, which is read in
+// seconds — the tokens were living ~8 years instead of 3 days.
+const SESSION_TTL_MS = 3 * 24 * 60 * 60 * 1000;
+const SESSION_TTL_SECONDS = SESSION_TTL_MS / 1000;
+
+// The client is deployed on a different site in production, so the cookie must
+// be cross-site there (SameSite=None requires Secure). Locally everything is
+// same-site over plain http, so Lax works and the cookie is still set.
+const isProduction = process.env.NODE_ENV === "production";
+const cookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: (isProduction ? "none" : "lax") as "none" | "lax",
+    maxAge: SESSION_TTL_MS,
+    path: "/",
+};
+// clearCookie must mirror the attributes the cookie was set with, otherwise the
+// browser keeps it.
+const { maxAge: _maxAge, ...clearCookieOptions } = cookieOptions;
+
 const createtoken = async (userId: string, email: string) => {
-    return jwt.sign({ userId, email }, process.env.JWT_SECRET as string, { expiresIn: maxage });
+    return jwt.sign({ userId, email }, process.env.JWT_SECRET as string, { expiresIn: SESSION_TTL_SECONDS });
 }
 
 export const registerController = async (req: Request, res: Response) => {
@@ -59,21 +78,13 @@ export const registerController = async (req: Request, res: Response) => {
             saves: [],
             userBlogs: [],
         });
-        // * See if it causes any bugs
         const token = await createtoken(user._id.toString(), user.email);
-        res.cookie("token", token, {
-            httpOnly: false,
-            secure: false,          
-            sameSite: "none",      
-            maxAge: maxage,
-            path: "/",
-        });
-        console.log("User Registered !");
+        res.cookie("token", token, cookieOptions);
         return sendResponse(res, {
             statusCode: StatusCodes.CREATED,
             success: true,
             msg: "User Registered !",
-            data: user
+            data: toPublicUser(user.toObject())
         })
     } catch (error) {
         console.log(error);
@@ -96,21 +107,15 @@ export const loginController = async (req: Request, res: Response) => {
             return res.status(StatusCodes.BAD_REQUEST).json({ msg: "Invalid credentials !" });
         }
         if (req.cookies.token) {
-            res.clearCookie("token", { httpOnly: true, secure: true, sameSite: "strict" })
+            res.clearCookie("token", clearCookieOptions);
         }
         const token = await createtoken(user._id.toString(), user.email);
-        res.cookie("token", token, {
-            httpOnly: false,
-            secure: false,
-            sameSite: "none",
-            maxAge: maxage,
-            path: "/",
-        });
+        res.cookie("token", token, cookieOptions);
         return sendResponse(res, {
             statusCode: StatusCodes.OK,
             success: true,
             msg: "User logged In !",
-            data: user
+            data: toPublicUser(user.toObject())
         })
     } catch (error) {
 
@@ -121,11 +126,10 @@ export const loginController = async (req: Request, res: Response) => {
 
 export const logoutController = async (req: Request, res: Response) => {
     try {
-        res.clearCookie("token", { httpOnly: true, secure: false, sameSite: "strict" });
+        res.clearCookie("token", clearCookieOptions);
         return res.status(StatusCodes.OK).json({ msg: "User Logged Out !" });
     } catch (error) {
         console.log({ error });
         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ msg: "Internal Server Error !" });
     }
 }
-

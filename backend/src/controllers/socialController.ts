@@ -21,6 +21,18 @@ export const followSuggestionForUser = async (req: IAuthRequest, res: Response) 
                 msg: "User not found !"
             })
         }
+        // Raw aggregation output includes the password hash and the email, so
+        // only public profile fields are projected out of both pipelines.
+        const publicUserProjection = {
+            $project: {
+                username: 1,
+                bio: 1,
+                profilePicture: 1,
+                followers: 1,
+                following: 1,
+            },
+        };
+
         const mutualSuggestionAggregationPipeline = [
             {
                 $match: { _id: userId }
@@ -50,7 +62,8 @@ export const followSuggestionForUser = async (req: IAuthRequest, res: Response) 
                     }
                 }
             },
-            { $limit: 5 }
+            { $limit: 5 },
+            publicUserProjection,
         ];
 
         const randomAggregationPipeline = [
@@ -71,7 +84,8 @@ export const followSuggestionForUser = async (req: IAuthRequest, res: Response) 
                     as: "userBlogs"
                 }
             },
-            { $sample: { size: 10 } }
+            { $sample: { size: 10 } },
+            publicUserProjection,
         ]
 
         const [mutualFollowSuggestions, randomFollowSuggestions] = await Promise.all([
@@ -81,9 +95,7 @@ export const followSuggestionForUser = async (req: IAuthRequest, res: Response) 
 
         const suggestedUsers = [...mutualFollowSuggestions, ...randomFollowSuggestions];
 
-        // * THINK WHAT KIND OF RESPOSE YOU WANT TO SEND TO THE FRONTEND TO DISPLAY DATA AND THEN SEND THE REQUIRED FIELDS AND NOT THE WHOLE DOCUMENT
-
-        sendResponse(res, {
+        return sendResponse(res, {
             statusCode: StatusCodes.OK,
             success: true,
             msg: "Suggested Users fetched !",
@@ -354,11 +366,12 @@ export const searchUsersController = async (req: IAuthRequest, res: Response) =>
         const escapedQuery = query.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
         const regexQuery = new RegExp(escapedQuery, "i"); // Case-insensitive search
 
-        // Search users by username or email
+        // Username only: matching on email lets anyone probe which addresses are
+        // registered, and the address is not returned anyway.
         const userPipeline = [
             {
                 $match: {
-                    $or: [{ username: { $regex: regexQuery } }, { email: { $regex: regexQuery } }],
+                    username: { $regex: regexQuery },
                     _id: { $ne: new Types.ObjectId(userId) }, // Exclude current user
                 },
             },
@@ -367,7 +380,6 @@ export const searchUsersController = async (req: IAuthRequest, res: Response) =>
             {
                 $project: {
                     username: 1,
-                    email: 1,
                     profilePicture: 1,
                     followers: 1,
                     following: 1,
@@ -380,7 +392,7 @@ export const searchUsersController = async (req: IAuthRequest, res: Response) =>
 
         // Count total matching users for pagination
         const totalUsers = await User.countDocuments({
-            $or: [{ username: { $regex: regexQuery } }, { email: { $regex: regexQuery } }],
+            username: { $regex: regexQuery },
             _id: { $ne: new Types.ObjectId(userId) },
         });
 

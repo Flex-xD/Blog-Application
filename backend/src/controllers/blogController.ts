@@ -941,7 +941,6 @@ export const likeOnBlog = async (req: IAuthRequest, res: Response) => {
             });
         }
 
-        // $addToSet keeps a repeated like idempotent instead of duplicating the entry
         const updatedBlog = await Blog.findByIdAndUpdate(
             blogToBeLikedId,
             { $addToSet: { likes: new Types.ObjectId(userId) } },

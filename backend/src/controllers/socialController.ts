@@ -11,25 +11,30 @@ import { AppError } from "../lib/AppError";
 import { describeAIError } from "../lib/aiError";
 import { asyncHandler } from "../lib/asyncHandler";
 import { sendSuccess } from "../lib/response";
+import { sendResponse } from "../utils/helperFunction";
 
 export const followSuggestionForUser = asyncHandler<IAuthRequest>(async (req, res) => {
     const { userId } = req;
     const user: IUser | null = await User.findById(userId);
 
-    if (!user) {
-        throw AppError.notFound("User not found !");
-    }
-    // Raw aggregation output includes the password hash and the email, so
-    // only public profile fields are projected out of both pipelines.
-    const publicUserProjection = {
-        $project: {
-            username: 1,
-            bio: 1,
-            profilePicture: 1,
-            followers: 1,
-            following: 1,
-        },
-    };
+        if (!user) {
+            return sendResponse(res, {
+                statusCode: StatusCodes.NOT_FOUND,
+                success: false,
+                msg: "User not found !"
+            })
+        }
+        // Raw aggregation output includes the password hash and the email, so
+        // only public profile fields are projected out of both pipelines.
+        const publicUserProjection = {
+            $project: {
+                username: 1,
+                bio: 1,
+                profilePicture: 1,
+                followers: 1,
+                following: 1,
+            },
+        };
 
     const mutualSuggestionAggregationPipeline = [
         {
@@ -320,39 +325,39 @@ export const searchUsersController = asyncHandler<IAuthRequest>(async (req, res)
         throw AppError.badRequest("Invalid pagination parameters");
     }
 
-    // Escape special characters in query for regex
-    const escapedQuery = query.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
-    const regexQuery = new RegExp(escapedQuery, "i"); // Case-insensitive search
+        // Escape special characters in query for regex
+        const escapedQuery = query.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
+        const regexQuery = new RegExp(escapedQuery, "i"); // Case-insensitive search
 
-    // Username only: matching on email lets anyone probe which addresses are
-    // registered, and the address is not returned anyway.
-    const userPipeline = [
-        {
-            $match: {
-                username: { $regex: regexQuery },
-                _id: { $ne: new Types.ObjectId(userId) }, // Exclude current user
+        // Username only: matching on email lets anyone probe which addresses are
+        // registered, and the address is not returned anyway.
+        const userPipeline = [
+            {
+                $match: {
+                    username: { $regex: regexQuery },
+                    _id: { $ne: new Types.ObjectId(userId) }, // Exclude current user
+                },
             },
-        },
-        { $skip: (pageNum - 1) * limitNum },
-        { $limit: limitNum },
-        {
-            $project: {
-                username: 1,
-                profilePicture: 1,
-                followers: 1,
-                following: 1,
-                userBlogs: 1,
+            { $skip: (pageNum - 1) * limitNum },
+            { $limit: limitNum },
+            {
+                $project: {
+                    username: 1,
+                    profilePicture: 1,
+                    followers: 1,
+                    following: 1,
+                    userBlogs: 1,
+                },
             },
-        },
-    ];
+        ];
 
     const users = await User.aggregate(userPipeline);
 
-    // Count total matching users for pagination
-    const totalUsers = await User.countDocuments({
-        username: { $regex: regexQuery },
-        _id: { $ne: new Types.ObjectId(userId) },
-    });
+        // Count total matching users for pagination
+        const totalUsers = await User.countDocuments({
+            username: { $regex: regexQuery },
+            _id: { $ne: new Types.ObjectId(userId) },
+        });
 
     const totalPages = Math.ceil(totalUsers / limitNum);
 

@@ -10,14 +10,11 @@ import userActivityRouter from "./routes/userActivityRoutes";
 import socialRoutes from "./routes/socialRoutes";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 
-
 dotenv.config();
 
 const port = process.env.PORT || 3000;
 const app = express();
 
-// Browsers allowed to send credentialed requests, from CLIENT_URL (comma
-// separated). Defaults to the local Vite dev server.
 const allowedOrigins = (process.env.CLIENT_URL ?? 'http://localhost:5173')
     .split(',')
     .map((origin) => origin.trim())
@@ -26,7 +23,6 @@ const allowedOrigins = (process.env.CLIENT_URL ?? 'http://localhost:5173')
 const corsOptions = {
     origin: allowedOrigins,
     credentials: true,
-
 }
 
 app.use(express.json());

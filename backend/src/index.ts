@@ -8,6 +8,7 @@ import blogRouter from "./routes/blogRoutes";
 import LLMRouter from "./routes/LLMProcessing";
 import userActivityRouter from "./routes/userActivityRoutes";
 import socialRoutes from "./routes/socialRoutes";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 
 
 dotenv.config();
@@ -36,6 +37,11 @@ app.use("/api/llm", LLMRouter);
 app.use("/api/blog", blogRouter);
 app.use("/api/user", userActivityRouter);
 app.use("/api/social", socialRoutes);
+
+// ? Terminal handlers: unmatched routes first, then anything thrown or
+// ? forwarded with next(error). Both answer with the shared envelope.
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 
 app.listen(port, () => {

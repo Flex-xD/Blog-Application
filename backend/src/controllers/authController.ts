@@ -4,7 +4,10 @@ import bcrypt from "bcryptjs";
 import User, { IUser } from "../models/userModel";
 import { StatusCodes } from "http-status-codes";
 import { authControllerType } from "../types/index.js";
-import { sendError, sendResponse, toPublicUser } from "../utils/helperFunction";
+import { toPublicUser } from "../utils/helperFunction";
+import { AppError } from "../lib/AppError";
+import { asyncHandler } from "../lib/asyncHandler";
+import { sendSuccess } from "../lib/response";
 
 // Why: `maxage` was passed to jwt.sign as `expiresIn`, which is read in
 // seconds — the tokens were living ~8 years instead of 3 days.
@@ -30,106 +33,86 @@ const createtoken = async (userId: string, email: string) => {
     return jwt.sign({ userId, email }, process.env.JWT_SECRET as string, { expiresIn: SESSION_TTL_SECONDS });
 }
 
-export const registerController = async (req: Request, res: Response) => {
-    try {
-
-        const { email, username, password } = req.body as authControllerType;
-        if (!email || !username || !password) {
-            return res.status(StatusCodes.BAD_REQUEST).json({ msg: "Please fill in all the fields !" });
-        }
-        const existingUser = await User.findOne({
-            $or: [{ email }, { username }]
-        });
-
-        if (existingUser) {
-            if (existingUser.email === email) {
-                return res.status(StatusCodes.BAD_REQUEST).json({ msg: "Email already exists!" });
-            } else {
-                return res.status(StatusCodes.BAD_REQUEST).json({ msg: "Username already taken!" });
-            }
-        }
-        const usernameRegex = /^[a-z_.]+$/;
-        if (!usernameRegex.test(username)) {
-            return res.status(StatusCodes.BAD_REQUEST).json({ msg: "Username can only contain lowercase letters, underscores (_), and dots (.)" });
-        }
-        const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)/;
-        if (!passwordRegex.test(password)) {
-            return sendResponse(res, {
-                statusCode: StatusCodes.BAD_REQUEST,
-                success: false,
-                msg: "Password must contain at least one letter and one number !"
-            })
-        }
-
-        const user: IUser = await User.create({
-            email,
-            username,
-            password,
-            profilePicture: {
-                url: "",
-                width: 0,
-                height: 0,
-                publicId: "",
-                format: ""
-            },
-            following: [],
-            followers: [],
-            bio: "",
-            saves: [],
-            userBlogs: [],
-        });
-        const token = await createtoken(user._id.toString(), user.email);
-        res.cookie("token", token, cookieOptions);
-        return sendResponse(res, {
-            statusCode: StatusCodes.CREATED,
-            success: true,
-            msg: "User Registered !",
-            data: toPublicUser(user.toObject())
-        })
-    } catch (error) {
-        console.log(error);
-        return sendError(res, { error });
+export const registerController = asyncHandler(async (req: Request, res: Response) => {
+    const { email, username, password } = req.body as authControllerType;
+    if (!email || !username || !password) {
+        throw AppError.badRequest("Please fill in all the fields !");
     }
-}
+    const existingUser = await User.findOne({
+        $or: [{ email }, { username }]
+    });
 
-export const loginController = async (req: Request, res: Response) => {
-    try {
-        const { email, password, username } = req.body as authControllerType;
-        if ((!email && !username) || !password) {
-            return res.status(StatusCodes.BAD_REQUEST).json({ msg: "Please fill in all the fields!" })
+    if (existingUser) {
+        if (existingUser.email === email) {
+            throw AppError.badRequest("Email already exists!");
+        } else {
+            throw AppError.badRequest("Username already taken!");
         }
-        const user: IUser | null = await User.findOne({ $or: [{ email }, { username }] });
-        if (!user) {
-            return res.status(StatusCodes.BAD_REQUEST).json({ msg: "User does not exist !" });
-        }
-        const match = await bcrypt.compare(password, user.password);
-        if (!match) {
-            return res.status(StatusCodes.BAD_REQUEST).json({ msg: "Invalid credentials !" });
-        }
-        if (req.cookies.token) {
-            res.clearCookie("token", clearCookieOptions);
-        }
-        const token = await createtoken(user._id.toString(), user.email);
-        res.cookie("token", token, cookieOptions);
-        return sendResponse(res, {
-            statusCode: StatusCodes.OK,
-            success: true,
-            msg: "User logged In !",
-            data: toPublicUser(user.toObject())
-        })
-    } catch (error) {
-
-        console.log({ error });
-        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ msg: "Internal Server Error !" });
     }
-}
+    const usernameRegex = /^[a-z_.]+$/;
+    if (!usernameRegex.test(username)) {
+        throw AppError.badRequest("Username can only contain lowercase letters, underscores (_), and dots (.)");
+    }
+    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)/;
+    if (!passwordRegex.test(password)) {
+        throw AppError.badRequest("Password must contain at least one letter and one number !");
+    }
 
-export const logoutController = async (req: Request, res: Response) => {
-    try {
+    const user: IUser = await User.create({
+        email,
+        username,
+        password,
+        profilePicture: {
+            url: "",
+            width: 0,
+            height: 0,
+            publicId: "",
+            format: ""
+        },
+        following: [],
+        followers: [],
+        bio: "",
+        saves: [],
+        userBlogs: [],
+    });
+    const token = await createtoken(user._id.toString(), user.email);
+    res.cookie("token", token, cookieOptions);
+    return sendSuccess(res, {
+        statusCode: StatusCodes.CREATED,
+        msg: "User Registered !",
+        data: toPublicUser(user.toObject())
+    });
+})
+
+export const loginController = asyncHandler(async (req: Request, res: Response) => {
+    const { email, password, username } = req.body as authControllerType;
+    if ((!email && !username) || !password) {
+        throw AppError.badRequest("Please fill in all the fields!");
+    }
+    const user: IUser | null = await User.findOne({ $or: [{ email }, { username }] });
+    if (!user) {
+        throw AppError.badRequest("User does not exist !");
+    }
+    const match = await bcrypt.compare(password, user.password);
+    if (!match) {
+        throw AppError.badRequest("Invalid credentials !");
+    }
+    if (req.cookies.token) {
         res.clearCookie("token", clearCookieOptions);
-        return res.status(StatusCodes.OK).json({ msg: "User Logged Out !" });
-    } catch (error) {
-        console.log({ error });
-        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ msg: "Internal Server Error !" });
     }
-}
+    const token = await createtoken(user._id.toString(), user.email);
+    res.cookie("token", token, cookieOptions);
+    return sendSuccess(res, {
+        statusCode: StatusCodes.OK,
+        msg: "User logged In !",
+        data: toPublicUser(user.toObject())
+    });
+})
+
+export const logoutController = asyncHandler(async (req: Request, res: Response) => {
+    res.clearCookie("token", clearCookieOptions);
+    return sendSuccess(res, {
+        statusCode: StatusCodes.OK,
+        msg: "User Logged Out !"
+    });
+})

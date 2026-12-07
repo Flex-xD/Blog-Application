@@ -1,11 +1,14 @@
 import { StatusCodes } from "http-status-codes";
 import { Request, Response } from "express";
-import axios, { AxiosError } from "axios";
+import axios from "axios";
 import { z } from "zod";
 import sanitizeHtml from "sanitize-html";
 import { createLogger, format, transports } from "winston";
 import { PERSONALITY_CONTEXT } from "../constants/AI/index";
-import { sendError, sendResponse } from "../utils/helperFunction";
+import { AppError } from "../lib/AppError";
+import { describeAIError } from "../lib/aiError";
+import { asyncHandler } from "../lib/asyncHandler";
+import { sendSuccess } from "../lib/response";
 
 const logger = createLogger({
     level: "info",
@@ -56,16 +59,14 @@ const tonePrompts: Record<string, string> = {
 const defaultInstructions =
     "Enhance the provided blog content by improving clarity, coherence, and engagement while preserving the original meaning. Optimize the title to be concise and attention-grabbing. Ensure the body is well-structured and suitable for the intended audience.";
 
-export const llmBlogProcessing = async (req: Request, res: Response) => {
+export const llmBlogProcessing = asyncHandler(async (req: Request, res: Response) => {
     // ? Put req.body validation into the middleware
     const validationResult = blogInputSchema.safeParse(req.body);
     if (!validationResult.success) {
         logger.error("Input validation failed", { errors: validationResult.error.issues });
-        return sendResponse(res, {
-            statusCode: StatusCodes.BAD_REQUEST,
-            msg: "Invalid input: " + validationResult.error.issues.map((e) => e.message).join(", "),
-            success: false,
-        });
+        throw AppError.badRequest(
+            "Invalid input: " + validationResult.error.issues.map((e) => e.message).join(", ")
+        );
     }
 
     const { title, body, tone, customInstructions } = validationResult.data;
@@ -78,11 +79,7 @@ export const llmBlogProcessing = async (req: Request, res: Response) => {
 
     if (!process.env.OPENROUTER_API_KEY) {
         logger.error("Missing OPENROUTER_API_KEY");
-        return sendResponse(res, {
-            statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
-            msg: "Server configuration error",
-            success: false,
-        });
+        throw new AppError("Server configuration error", StatusCodes.INTERNAL_SERVER_ERROR);
     }
 
     const enhancementPrompt = tone
@@ -101,8 +98,9 @@ export const llmBlogProcessing = async (req: Request, res: Response) => {
 
     logger.info("Sending request to OpenRouter API", { promptLength: prompt.length, tone, hasCustomInstructions: !!customInstructions });
 
+    let response;
     try {
-        const response = await axios.post(
+        response = await axios.post(
             "https://openrouter.ai/api/v1/chat/completions",
             {
                 model: "openai/gpt-4o-mini",
@@ -119,71 +117,63 @@ export const llmBlogProcessing = async (req: Request, res: Response) => {
                 timeout: 10000,
             },
         );
-
-        const data = response.data;
-        if (!data?.choices?.[0]?.message?.content) {
-            logger.error("Invalid response structure from LLM API", { response: data });
-            return sendResponse(res, {
-                statusCode: StatusCodes.BAD_REQUEST,
-                msg: "Invalid response structure from LLM API",
-                success: false,
-            });
-        }
-
-        const content = data.choices[0].message.content;
-        let parsedResponse: IParsedAIResponse;
-
-        try {
-            const cleanContent = content
-                .replace(/```json\n?|\n?```/g, "")
-                .replace(/[\x00-\x1F\x7F-\x9F]/g, "")
-                .trim();
-            parsedResponse = JSON.parse(cleanContent);
-            logger.info("Successfully parsed JSON response", { title: parsedResponse.Title });
-        } catch (jsonError) {
-            logger.warn("JSON parsing failed, attempting fallback parsing", { error: jsonError, content });
-            const titleMatch = content.match(/Title:\s*"(.*?)"\s*(?:\n|$)/i);
-            const bodyMatch = content.match(/Body:\s*([\s\S]*)/i);
-
-            if (titleMatch && bodyMatch) {
-                let body = bodyMatch[1].trim();
-                body = body.replace(/Title:.*?\n\n?/i, "").replace(/Subtitle:.*?\n\n?/i, "").replace(/---\n\n?/, "").trim();
-                parsedResponse = {
-                    Title: titleMatch[1].trim(),
-                    Body: body,
-                };
-                logger.info("Parsed fallback response", { parsedResponse });
-            } else {
-                logger.error("Fallback parsing failed", { content });
-                return sendResponse(res, {
-                    statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
-                    msg: "LLM response not in expected JSON format and could not be parsed",
-                    success: false,
-                });
-            }
-        }
-
-        const { Title, Body } = parsedResponse;
-        if (!Title || !Body) {
-            logger.error("Missing required keys in parsed response", { parsedResponse });
-            return sendResponse(res, {
-                statusCode: StatusCodes.BAD_REQUEST,
-                msg: "Response missing required keys (Title or Body)",
-                success: false,
-            });
-        }
-
-        const responseData = { title: Title, body: Body };
-        logger.info("LLM processing successful", { responseData });
-
-        return sendResponse(res, {
-            statusCode: StatusCodes.OK,
-            msg: "Blog content enhanced successfully",
-            data: responseData,
-            success: true,
-        });
     } catch (error: unknown) {
-        logger.error("Error during LLM processing", { error });
-        return sendError(res, { error });
+        logger.error("OpenRouter request failed", {
+            error: error instanceof Error ? error.message : error,
+        });
+        throw new AppError(describeAIError(error), StatusCodes.INTERNAL_SERVER_ERROR);
     }
-};
+
+    const data = response.data;
+    if (!data?.choices?.[0]?.message?.content) {
+        logger.error("Invalid response structure from LLM API", { response: data });
+        throw AppError.badRequest("Invalid response structure from LLM API");
+    }
+
+    const content = data.choices[0].message.content;
+    let parsedResponse: IParsedAIResponse;
+
+    try {
+        const cleanContent = content
+            .replace(/```json\n?|\n?```/g, "")
+            .replace(/[\x00-\x1F\x7F-\x9F]/g, "")
+            .trim();
+        parsedResponse = JSON.parse(cleanContent);
+        logger.info("Successfully parsed JSON response", { title: parsedResponse.Title });
+    } catch (jsonError) {
+        logger.warn("JSON parsing failed, attempting fallback parsing", { error: jsonError, content });
+        const titleMatch = content.match(/Title:\s*"(.*?)"\s*(?:\n|$)/i);
+        const bodyMatch = content.match(/Body:\s*([\s\S]*)/i);
+
+        if (titleMatch && bodyMatch) {
+            let body = bodyMatch[1].trim();
+            body = body.replace(/Title:.*?\n\n?/i, "").replace(/Subtitle:.*?\n\n?/i, "").replace(/---\n\n?/, "").trim();
+            parsedResponse = {
+                Title: titleMatch[1].trim(),
+                Body: body,
+            };
+            logger.info("Parsed fallback response", { parsedResponse });
+        } else {
+            logger.error("Fallback parsing failed", { content });
+            throw new AppError(
+                "LLM response not in expected JSON format and could not be parsed",
+                StatusCodes.INTERNAL_SERVER_ERROR
+            );
+        }
+    }
+
+    const { Title, Body } = parsedResponse;
+    if (!Title || !Body) {
+        logger.error("Missing required keys in parsed response", { parsedResponse });
+        throw AppError.badRequest("Response missing required keys (Title or Body)");
+    }
+
+    const responseData = { title: Title, body: Body };
+    logger.info("LLM processing successful", { responseData });
+
+    return sendSuccess(res, {
+        statusCode: StatusCodes.OK,
+        msg: "Blog content enhanced successfully",
+        data: responseData,
+    });
+});

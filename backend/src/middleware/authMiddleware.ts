@@ -1,36 +1,34 @@
-import jwt, { decode } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import { Request, Response, NextFunction } from "express";
 import { StatusCodes } from "http-status-codes";
 import { isValidObjectId } from "../utils";
 import mongoose from "mongoose";
-import { sendError, sendResponse } from "../utils/helperFunction";
+import { AppError } from "../lib/AppError";
 
 export interface IAuthRequest extends Request {
     userId?: string | null | mongoose.Types.ObjectId;
 }
 
 const verifyToken = (req: IAuthRequest, res: Response, next: NextFunction) => {
+    const { token } = req.cookies;
+    if (!token) {
+        return next(
+            new AppError("Unauthorized access , please try again !", StatusCodes.UNAUTHORIZED)
+        );
+    }
     try {
-        const { token } = req.cookies;
-        if (!token) {
-            return res.status(StatusCodes.UNAUTHORIZED).json({
-                msg: "Unauthorized access , please try again !"
-            })
-        }
         const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as { userId: string };
         if (!decoded.userId || !isValidObjectId(decoded.userId)) {
-            return sendResponse(res, {
-                statusCode: StatusCodes.UNAUTHORIZED,
-                success: false,
-                msg: "UserId not found !"
-            })
+            return next(new AppError("UserId not found !", StatusCodes.UNAUTHORIZED));
         }
         req.userId = decoded.userId;
-        next();
-
+        return next();
     } catch (error) {
-        console.log("Token verification failed :", error);
-        return sendError(res, { error });
+        // Expired or tampered token is an authentication failure, not a server
+        // fault: report 401 and keep the jsonwebtoken detail in the log.
+        return next(
+            new AppError("Session is invalid or has expired , please log in again !", StatusCodes.UNAUTHORIZED)
+        );
     }
 }
 

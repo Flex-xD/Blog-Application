@@ -15,7 +15,7 @@ import {
     searchBlogsController,
     unsaveBlogController,
     userFollowingBlogsController
-} from "../controllers/blogController";
+} from "../controllers/blog";
 
 const blogRouter = Router();
 

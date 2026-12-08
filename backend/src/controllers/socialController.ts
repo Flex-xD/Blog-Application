@@ -3,7 +3,7 @@ import { IAuthRequest } from "../middleware/authMiddleware";
 import { Response } from "express";
 import User, { IUser } from "../models/userModel";
 import mongoose, { Types } from "mongoose";
-import { uploadBufferToCloudinary } from "./blogController";
+import { destroyCloudinaryImage, uploadBufferToCloudinary } from "../lib/cloudinary";
 import Blog from "../models/blogModel";
 import axios from "axios";
 import { logger } from "../utils";
@@ -126,7 +126,7 @@ export const updateProfilePicture = asyncHandler<IAuthRequest>(async (req, res) 
     try {
         if (req.file && req.file.buffer) {
             if (user.profilePicture?.publicId) {
-                await deleteFromCloudinary(user.profilePicture.publicId);
+                await destroyCloudinaryImage(user.profilePicture.publicId);
             }
 
             const { secure_url, public_id, width, height, format } = await uploadBufferToCloudinary(
@@ -148,7 +148,7 @@ export const updateProfilePicture = asyncHandler<IAuthRequest>(async (req, res) 
     } catch (error) {
         // Clean up the upload that did not make it into the profile.
         if (uploadedPublicId) {
-            await deleteFromCloudinary(uploadedPublicId);
+            await destroyCloudinaryImage(uploadedPublicId);
         }
         throw error;
     }
@@ -162,28 +162,6 @@ export const updateProfilePicture = asyncHandler<IAuthRequest>(async (req, res) 
         },
     });
 });
-
-async function deleteFromCloudinary(publicId: string) {
-    const cloudinary = require('cloudinary').v2;
-    try {
-        await cloudinary.uploader.destroy(publicId);
-    } catch (error) {
-        console.error('Error deleting from Cloudinary:', error);
-    }
-
-    interface TrendingTopic {
-        name: string;
-        postCount: number;
-    }
-
-    interface OpenRouterResponse {
-        choices: Array<{
-            message: {
-                content: string;
-            };
-        }>;
-    }
-}
 
 interface TrendingTopic {
     name: string;

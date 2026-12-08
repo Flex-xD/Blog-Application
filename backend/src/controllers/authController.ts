@@ -9,14 +9,9 @@ import { AppError } from "../lib/AppError";
 import { asyncHandler } from "../lib/asyncHandler";
 import { sendSuccess } from "../lib/response";
 
-// Why: `maxage` was passed to jwt.sign as `expiresIn`, which is read in
-// seconds — the tokens were living ~8 years instead of 3 days.
 const SESSION_TTL_MS = 3 * 24 * 60 * 60 * 1000;
 const SESSION_TTL_SECONDS = SESSION_TTL_MS / 1000;
 
-// The client is deployed on a different site in production, so the cookie must
-// be cross-site there (SameSite=None requires Secure). Locally everything is
-// same-site over plain http, so Lax works and the cookie is still set.
 const isProduction = process.env.NODE_ENV === "production";
 const cookieOptions = {
     httpOnly: true,
@@ -25,8 +20,7 @@ const cookieOptions = {
     maxAge: SESSION_TTL_MS,
     path: "/",
 };
-// clearCookie must mirror the attributes the cookie was set with, otherwise the
-// browser keeps it.
+
 const { maxAge: _maxAge, ...clearCookieOptions } = cookieOptions;
 
 const createtoken = async (userId: string, email: string) => {

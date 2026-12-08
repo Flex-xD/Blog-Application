@@ -1,6 +1,6 @@
 # Ignore all node_modules directories globally
 node_modules/
-
+.history/
 **/.env*
 
 # Ignore all package-lock.json files, even if nested

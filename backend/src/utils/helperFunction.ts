@@ -11,7 +11,6 @@ interface ApiResponse<T> {
 }
 
 export const createApiResponse = <T>({ statusCode, success, msg, data }: { statusCode: number, success: boolean, msg: string, data?: T | null }): ApiResponse<T> => {
-
     return {
         statusCode,
         success,
@@ -32,10 +31,6 @@ export const sendResponse = <T>(res: Response, { statusCode, success, msg, data 
 }
 
 
-/**
- * Drops the password hash from a user document before it leaves the server.
- * Every response that carries a user must go through this.
- */
 export const toPublicUser = <T extends { password?: string }>(user: T): Omit<T, "password"> => {
     const { password: _password, ...publicUser } = user;
     return publicUser;

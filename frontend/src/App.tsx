@@ -73,8 +73,6 @@ const App = () => {
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        // The auth token now lives in an httpOnly cookie, which JavaScript cannot
-        // read. Ask the API instead: a valid cookie returns the user, otherwise 401.
         await apiClient.get(AUTH_ENDPOINTS.GET_USER_DATA);
         useAppStore.getState().setIsAuthenticated(true);
       } catch (error) {

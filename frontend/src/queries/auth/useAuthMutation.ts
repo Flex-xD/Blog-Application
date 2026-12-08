@@ -24,13 +24,8 @@ const useAuthMutation = (isSignUp: boolean) => {
                 return;
             }
 
-            console.log("✅ Auth successful, setting store state...");
-
             // Set authentication state in the persisted store
             useAppStore.getState().setIsAuthenticated(true);
-
-            // Double-check the state was set
-            console.log('🔄 Store auth state after login:', useAppStore.getState().isAuthenticated);
 
             queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PROFILE.ME });
             toast.success(isSignUp ? "Registered Successfully!" : "Logged In Successfully!");

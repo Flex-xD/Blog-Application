@@ -9,8 +9,7 @@ import Social from './pages/Social';
 import PostPage from './pages/POST';
 import WithAuth from './pages/AUTH/AuthComponents/WithAuthWrapper';
 import { useAppStore } from './store';
-import apiClient from './utility/axiosClient';
-import { AUTH_ENDPOINTS } from './constants/constants';
+import { getUserData } from './api/auth';
 
 interface IRoute {
   path: string;
@@ -73,7 +72,7 @@ const App = () => {
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        await apiClient.get(AUTH_ENDPOINTS.GET_USER_DATA);
+        await getUserData();
         useAppStore.getState().setIsAuthenticated(true);
       } catch (error) {
         useAppStore.getState().setIsAuthenticated(false);

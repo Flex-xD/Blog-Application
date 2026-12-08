@@ -27,7 +27,6 @@ const usePostUserBlog = (refreshFeed?: () => void) => {
             return response;
         },
         onSuccess: (data: any) => {
-            console.log("Blog creation success:", data);
             const userId = data.data?.authorDetails?._id;
 
             if (!userId) {

@@ -107,6 +107,12 @@ export const getSingleBlog = (blogId: string): Promise<IBlog> =>
         url: BLOG_ENDPOINTS.SINGLE_BLOG(blogId),
     });
 
+export const getSavedBlogs = (): Promise<IBlog[]> =>
+    apiRequestData<IBlog[]>({
+        method: "GET",
+        url: BLOG_ENDPOINTS.USER_SAVED_BLOGS,
+    });
+
 export const deleteBlog = (blogId: string): Promise<ApiEnvelope<null>> =>
     apiRequest<null>({
         method: "DELETE",

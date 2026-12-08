@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { unsaveBlog } from "@/api/blog";
 import type { ApiEnvelope } from "@/api/http";
 import { QUERY_KEYS } from "@/constants/queryKeys";
-import type { errorResponse } from "@/types";
+import getErrorMessage from "@/utility/errorUtility";
 import { toast } from "sonner";
 
 interface UnsaveBlogResponse {
@@ -19,7 +19,7 @@ const useUnsaveBlogMutation = (blogId: string, userId: string) => {
 
     return useMutation<
         ApiEnvelope<UnsaveBlogResponse>,
-        errorResponse,
+        Error,
         void,
         UnsaveBlogContext
     >({
@@ -60,7 +60,7 @@ const useUnsaveBlogMutation = (blogId: string, userId: string) => {
                     context.prevSavedBlogs
                 );
             }
-            toast.error(error.msg || "Failed to unsave blog!");
+            toast.error(getErrorMessage(error));
         },
 
         onSettled: async () => {

@@ -57,21 +57,6 @@ export type BlogFormAction =
     | { type: "RESET" };
 
 
-export interface apiReponse<T> {
-    statusCode: number,
-    success: boolean,
-    data?: T,
-    msg: string
-}
-
-export interface errorResponse {
-    [x: string]: any;
-    message: any;
-    statusCode: number,
-    success: boolean,
-    msg: string
-}
-
 interface ITransition {
     type?: "tween" | "spring" | "keyframes";
     duration?: number;

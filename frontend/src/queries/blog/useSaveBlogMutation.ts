@@ -2,7 +2,7 @@ import { QUERY_KEYS } from "@/constants/queryKeys";
 import { saveBlog } from "@/api/blog";
 import type { ApiEnvelope } from "@/api/http";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { errorResponse } from "@/types";
+import getErrorMessage from "@/utility/errorUtility";
 import { toast } from "sonner";
 
 interface SaveBlogResponse {
@@ -20,7 +20,7 @@ const useSaveBlogMutation = (blogId: string, userId: string) => {
 
     return useMutation<
         ApiEnvelope<SaveBlogResponse>, // Success data type
-        errorResponse,                // Error type
+        Error,                        // Error type
         void,                         // Variables type (no vars)
         SaveBlogContext               // Context type for onMutate
     >({
@@ -63,7 +63,7 @@ const useSaveBlogMutation = (blogId: string, userId: string) => {
                     context.prevSavedBlogs
                 );
             }
-            toast.error(error.msg || "Failed to save blog!");
+            toast.error(getErrorMessage(error));
         },
 
         onSettled: async () => {

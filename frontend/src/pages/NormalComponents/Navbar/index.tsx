@@ -46,7 +46,6 @@ const Navbar = () => {
 
     const writeLabel = isAuthenticated ? "Write" : "Log in";
 
-    console.log("Is Authenticated : " , isAuthenticated);
 
     const updateQuery = (value: string) => {
         setTerm(value);

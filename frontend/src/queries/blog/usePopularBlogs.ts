@@ -25,8 +25,6 @@ const usePopularBlogs = (page: number = 1, limit: number = 10) => {
         queryFn: async (): Promise<PopularBlogsData> => {
             const response = await getPopularBlogs(page, limit);
 
-            console.log("Popular blogs response:", response);
-
             const apiData = response.data;
             const pagination = apiData.pagination;
 

@@ -25,8 +25,6 @@ const useUserFollowingBlogsData = (userId: string, page: number = 1, limit: numb
         queryFn: async (): Promise<UserFollowingBlogsData> => {
             const response = await getFollowingBlogs(page, limit);
 
-            console.log("This is the response of the following blogs data: ", response);
-
             const apiData = response.data;
             const pagination = apiData.pagination;
 

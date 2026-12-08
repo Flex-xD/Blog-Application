@@ -3,7 +3,6 @@ import type { AxiosRequestConfig } from "axios";
 
 /**
  * The one response envelope every backend endpoint returns.
- * Replaces `apiReponse<T>` and the ad-hoc `*Response` interfaces.
  */
 export interface ApiEnvelope<T> {
     statusCode: number;

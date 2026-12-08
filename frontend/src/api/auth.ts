@@ -28,3 +28,9 @@ export const getUserData = (): Promise<IUser> =>
         method: "GET",
         url: AUTH_ENDPOINTS.GET_USER_DATA,
     });
+
+export const logoutUser = (): Promise<ApiEnvelope<null>> =>
+    apiRequest<null>({
+        method: "POST",
+        url: AUTH_ENDPOINTS.LOGOUT,
+    });

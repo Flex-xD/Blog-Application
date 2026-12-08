@@ -1,7 +1,7 @@
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { followUser, unfollowUser } from "@/api/social";
-import type { ApiEnvelope } from "@/api/http";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import getErrorMessage from "@/utility/errorUtility";
 import { toast } from "sonner";
 
 interface MutationParams {
@@ -44,19 +44,17 @@ const useFollowOrUnfollowMutation = () => {
         // 🟢 Success feedback
         onSuccess: (data) => {
             toast.success(data.msg);
-            console.log("✅ Follow/Unfollow Success:", data.msg);
         },
 
         // 🔴 Rollback on error
-        onError: (error: ApiEnvelope<null>, _, context) => {
-            console.error("❌ Follow/Unfollow failed:", error);
+        onError: (error: Error, _, context) => {
             if (context?.previousStatus !== undefined && context?.targetUserId) {
                 queryClient.setQueryData(
                     QUERY_KEYS.SOCIAL.FOLLOWING_STATUS(context.targetUserId),
                     context.previousStatus
                 );
             }
-            toast.error(error.msg || "Something went wrong");
+            toast.error(getErrorMessage(error));
         },
 
         // ♻️ Revalidate relevant queries

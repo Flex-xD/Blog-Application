@@ -34,7 +34,6 @@ export const BLOG_ENDPOINTS = {
 };
 
 export const SOCIAL_ENDPOINTS = {
-    SUGGESTIONS_USERS_FOR_FOLLOWING: `${BASE_URL}/social/follow-suggestions`,
     FOLLOW_USER: (userToFollowId: string) =>
         `${BASE_URL}/user/${userToFollowId}/follow`,
     UNFOLLOW_USER: (userToFollowId: string) =>
@@ -49,5 +48,4 @@ export const SOCIAL_ENDPOINTS = {
     UPDATE_PROFILE_PICTURE: `${BASE_URL}/social/update-profile-picture`,
     SEARCH_USERS: `${BASE_URL}/social/search-users`,
     TRENDING_TOPICS: `${BASE_URL}/social/trending-topics`,
-    PUBLIC_PROFILE: (userId: string) => `${BASE_URL}/user/${userId}`,
 };

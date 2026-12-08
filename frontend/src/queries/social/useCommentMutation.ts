@@ -1,8 +1,9 @@
 import { commentOnBlog } from "@/api/social";
 import type { ApiEnvelope } from "@/api/http";
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import type { errorResponse, TUserComment } from "@/types";
+import type { TUserComment } from "@/types";
 import { toast } from "sonner";
+import getErrorMessage from "@/utility/errorUtility";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 
 interface CommentVariables {
@@ -14,7 +15,7 @@ const useCommentMutation = (
     currentUser: { username: string; profilePicture?: string, _id: string }
 ) => {
     const queryClient = useQueryClient();
-    return useMutation<ApiEnvelope<TUserComment>, errorResponse, CommentVariables>({
+    return useMutation<ApiEnvelope<TUserComment>, Error, CommentVariables>({
         mutationFn: async (variables) => {
             const response = await commentOnBlog(blogId, variables.commentBody);
             return response;
@@ -53,8 +54,8 @@ const useCommentMutation = (
             }
             return toast.info("Problem while your posting comment !")
         },
-        onError: (error: errorResponse) => {
-            return toast.error(error.msg);
+        onError: (error: Error) => {
+            return toast.error(getErrorMessage(error));
         },
         onSettled: async () => {
             await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.COMMENTS.BY_BLOG(blogId) });

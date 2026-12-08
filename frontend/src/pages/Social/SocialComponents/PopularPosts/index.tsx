@@ -415,8 +415,6 @@ export const PopularPosts: React.FC = () => {
                     comments={post.comments}
                     createdAt={post.createdAt}
                     updatedAt={post.updatedAt}
-                    onLike={(id) => console.log(`Liked post with id: ${id}`)}
-                    onSave={(id) => console.log(`Saved post with id: ${id}`)}
                 />
             ))}
         </div>

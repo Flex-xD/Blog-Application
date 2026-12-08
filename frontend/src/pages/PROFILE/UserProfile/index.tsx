@@ -20,18 +20,15 @@ import { Card } from '@/components/ui/card';
 import { BlogCard } from '@/pages/NormalComponents/BlogCard';
 import type { IBlog, IUser } from '@/types';
 import Navbar from '@/pages/NormalComponents/Navbar';
-import apiClient from '@/utility/axiosClient';
-import { AUTH_ENDPOINTS, BLOG_ENDPOINTS } from '@/constants/constants';
+import { logoutUser } from '@/api/auth';
+import { useSavedBlogs } from '@/queries/blog/useSavedBlogs';
 import { toast } from 'sonner';
 import FollowListDialog from '../ProfileComponents/followersAndFollowingModal';
 import { EditProfileModal } from '../ProfileComponents/EditProfileModal';
 import useFollowOrUnfollowMutation from '@/customHooks/Follow&Unfollow';
 import useUnsaveBlogMutation from '@/customHooks/unsaveBlog';
-import { useQuery } from '@tanstack/react-query';
-import { QUERY_KEYS } from '@/constants/queryKeys';
 import { useAppStore } from '@/store';
 import { useNavigate } from 'react-router-dom';
-import type { AxiosError } from 'axios';
 
 interface UserProfileProps {
     user: IUser;
@@ -41,16 +38,6 @@ interface UserProfileProps {
     onFollow?: () => void;
     currentUserId?: string;
 }
-
-const useSavedBlogs = (userId: string, enabled: boolean) =>
-    useQuery<IBlog[], AxiosError>({
-        queryKey: QUERY_KEYS.BLOGS.SAVED(userId),
-        queryFn: async () => {
-            const { data } = await apiClient.get(BLOG_ENDPOINTS.USER_SAVED_BLOGS);
-            return data.data || [];
-        },
-        enabled: Boolean(userId) && enabled,
-    });
 
 const idOf = (person: string | IUser): string =>
     typeof person === 'string' ? person : person._id;
@@ -239,34 +226,19 @@ export const UserProfile: React.FC<UserProfileProps> = ({
         }
     };
 
-    const fetchUsersBulk = async (ids: (string | IUser)[]) => {
-        if (!ids.length) return [];
+    // Followers and following arrive populated; ids without user data cannot be
+    // rendered in the dialog, so they are skipped instead of fetched.
+    const populatedUsers = (ids: (string | IUser)[]) =>
+        ids.filter((person): person is IUser => typeof person !== 'string');
 
-        if (typeof ids[0] === 'string') {
-            try {
-                const { data } = await apiClient.post('/users/bulk', { ids });
-                return data.users || [];
-            } catch {
-                toast.error('Unable to load users');
-                return [];
-            }
-        }
-
-        return ids as IUser[];
-    };
-
-    const handleShowFollowers = async () => {
-        const users = await fetchUsersBulk(user.followers);
-
-        setModalUsers(users);
+    const handleShowFollowers = () => {
+        setModalUsers(populatedUsers(user.followers));
         setModalTitle('Followers');
         setIsFollowModalOpen(true);
     };
 
-    const handleShowFollowing = async () => {
-        const users = await fetchUsersBulk(user.following);
-
-        setModalUsers(users);
+    const handleShowFollowing = () => {
+        setModalUsers(populatedUsers(user.following));
         setModalTitle('Following');
         setIsFollowModalOpen(true);
     };
@@ -275,7 +247,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
 
     const handleLogout = async () => {
         try {
-            await apiClient.post(AUTH_ENDPOINTS.LOGOUT);
+            await logoutUser();
 
             logout();
 

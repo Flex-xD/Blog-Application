@@ -8,8 +8,6 @@ export const useUpdateProfilePicture = () => {
 
     return useMutation({
         mutationFn: async (file: File) => {
-            console.log('Sending file to backend:', file.name, file.size, file.type);
-
             const response = await updateProfilePicture(file);
             return response;
         },

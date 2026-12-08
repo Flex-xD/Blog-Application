@@ -14,7 +14,6 @@ const useFollowOrUnfollowMutation = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        // 👇 IDs are passed dynamically per call
         mutationFn: async ({ targetUserId, currentUserId, isCurrentlyFollowing }: MutationParams) => {
             const response = isCurrentlyFollowing
                 ? await unfollowUser(targetUserId, currentUserId)
@@ -23,37 +22,11 @@ const useFollowOrUnfollowMutation = () => {
             return response;
         },
 
-        // 🧠 Optimistic update
-        onMutate: async ({ targetUserId, isCurrentlyFollowing }) => {
-            await queryClient.cancelQueries({
-                queryKey: QUERY_KEYS.SOCIAL.FOLLOWING_STATUS(targetUserId),
-            });
-
-            const previousStatus = queryClient.getQueryData<boolean>(
-                QUERY_KEYS.SOCIAL.FOLLOWING_STATUS(targetUserId)
-            );
-
-            queryClient.setQueryData(
-                QUERY_KEYS.SOCIAL.FOLLOWING_STATUS(targetUserId),
-                !isCurrentlyFollowing
-            );
-
-            return { previousStatus, targetUserId };
-        },
-
-        // 🟢 Success feedback
         onSuccess: (data) => {
             toast.success(data.msg);
         },
 
-        // 🔴 Rollback on error
-        onError: (error: Error, _, context) => {
-            if (context?.previousStatus !== undefined && context?.targetUserId) {
-                queryClient.setQueryData(
-                    QUERY_KEYS.SOCIAL.FOLLOWING_STATUS(context.targetUserId),
-                    context.previousStatus
-                );
-            }
+        onError: (error: Error) => {
             toast.error(getErrorMessage(error));
         },
 
@@ -63,9 +36,6 @@ const useFollowOrUnfollowMutation = () => {
             const { targetUserId, currentUserId } = variables;
 
             await Promise.all([
-                queryClient.invalidateQueries({
-                    queryKey: QUERY_KEYS.SOCIAL.FOLLOWING_STATUS(targetUserId),
-                }),
                 queryClient.invalidateQueries({
                     queryKey: QUERY_KEYS.SOCIAL.SUGGESTIONS(currentUserId),
                 }),

@@ -52,9 +52,6 @@ export const QUERY_KEYS = {
     },
 
     SOCIAL: {
-        FOLLOWING_STATUS: (targetUserId: string) =>
-            ["social", "following-status", targetUserId] as const,
-
         SUGGESTIONS: (userId: string) =>
             ["social", "suggestions", userId] as const,
 
@@ -62,13 +59,6 @@ export const QUERY_KEYS = {
             ["social", "mutuals", userId] as const,
 
         TRENDING: ["social", "trending"] as const,
-    },
-
-    LIKES: {
-        ALL: ["likes"] as const,
-
-        PERSONAL_LIKES: (userId: string, blogId: string) =>
-            ["likes", userId, blogId],
     },
 
     CONTENT: {

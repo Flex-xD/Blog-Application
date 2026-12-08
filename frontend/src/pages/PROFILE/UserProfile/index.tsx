@@ -23,6 +23,8 @@ import Navbar from '@/pages/NormalComponents/Navbar';
 import { logoutUser } from '@/api/auth';
 import { useSavedBlogs } from '@/queries/blog/useSavedBlogs';
 import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
+import { QUERY_KEYS } from '@/constants/queryKeys';
 import FollowListDialog from '../ProfileComponents/followersAndFollowingModal';
 import { EditProfileModal } from '../ProfileComponents/EditProfileModal';
 import useFollowOrUnfollowMutation from '@/customHooks/Follow&Unfollow';
@@ -52,6 +54,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
 }) => {
     const { logout } = useAppStore();
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
 
     const [activeTab, setActiveTab] = useState('blogs');
     const [isFollowModalOpen, setIsFollowModalOpen] = useState(false);
@@ -199,18 +202,16 @@ export const UserProfile: React.FC<UserProfileProps> = ({
                 isCurrentlyFollowing: previousState,
             });
 
-            const followerIds = (
-                user.followers as (string | IUser)[]
-            ).map(idOf);
-
-            const updatedFollowers = previousState
-                ? followerIds.filter(id => id !== currentUserId)
-                : [...followerIds, currentUserId];
-
-            setUser(prev => ({
-                ...prev,
-                followers: updatedFollowers,
-            }));
+            // Refetch instead of appending an id ourselves: the dialog can only
+            // render populated followers, and the server already sends them so.
+            await Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: QUERY_KEYS.PROFILE.BY_ID(user._id),
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: QUERY_KEYS.PROFILE.ME,
+                }),
+            ]);
 
             toast.success(
                 previousState

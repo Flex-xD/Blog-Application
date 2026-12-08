@@ -49,15 +49,16 @@ const BlogCardComponent: React.FC<BlogCardProps> = ({
 }) => {
     const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
     const [isSaved, setIsSaved] = useState(isInitiallySaved);
-    const [currentLikes, setCurrentLikes] = useState<string[]>(likes);
     const [blogComments, setBlogComments] = useState<TUserComment[]>(comments);
     const { data: userInfo } = useUserProfileData();
 
     useEffect(() => setIsSaved(isInitiallySaved), [isInitiallySaved]);
 
+    /* The mutation patches this blog's `likes` in the query cache, so the prop is
+       the one place like state lives; a local copy only drifted on remount. */
     const isLiked = React.useMemo(
-        () => currentLikes.includes(userInfo?._id ?? ""),
-        [currentLikes, userInfo?._id]
+        () => likes.includes(userInfo?._id ?? ""),
+        [likes, userInfo?._id]
     );
 
     const { mutateAsync: handleBlogLike } = useLikeMutation(userInfo?._id ?? "");
@@ -72,10 +73,8 @@ const BlogCardComponent: React.FC<BlogCardProps> = ({
             if (!userInfo?._id) return;
             if (isLiked) {
                 await handleBlogUnlike(_id);
-                setCurrentLikes((prev) => prev.filter((id) => id !== userInfo._id));
             } else {
                 await handleBlogLike(_id);
-                setCurrentLikes((prev) => [...prev, userInfo._id]);
             }
         },
         [isLiked, userInfo?._id, handleBlogLike, handleBlogUnlike, _id]
@@ -185,7 +184,7 @@ const BlogCardComponent: React.FC<BlogCardProps> = ({
                                     aria-label={isLiked ? "Unlike this post" : "Like this post"}
                                 >
                                     <Heart className={`h-5 w-5 ${isLiked ? "fill-foreground text-foreground" : "text-muted-foreground"}`} />
-                                    <span>{currentLikes.length} likes</span>
+                                    <span>{likes.length} likes</span>
                                 </Button>
                                 <Button
                                     variant="ghost"

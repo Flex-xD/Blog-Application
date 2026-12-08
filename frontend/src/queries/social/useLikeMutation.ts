@@ -1,24 +1,28 @@
 import { likeBlog } from "@/api/social";
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { QUERY_KEYS } from "@/constants/queryKeys";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { setCachedLike } from "@/queries/blog/likeCache";
 import getErrorMessage from "@/utility/errorUtility";
 import { toast } from "sonner";
 
-
-const useLikeMutation = (userId:string) => {
+const useLikeMutation = (userId: string) => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: async (targetBlogId: string) => {
             const response = await likeBlog(targetBlogId);
-            return response
+            return response;
+        },
+        onSuccess: (_data, targetBlogId) => {
+            setCachedLike({
+                queryClient,
+                blogId: targetBlogId,
+                userId,
+                liked: true,
+            });
         },
         onError: (error: Error) => {
             toast.error(getErrorMessage(error));
         },
-        onSettled: async (_data , _error , targetBlogId) => {
-            queryClient.invalidateQueries({queryKey:QUERY_KEYS.LIKES.PERSONAL_LIKES(userId , targetBlogId)})
-        },
-    })
-}
+    });
+};
 
 export default useLikeMutation;

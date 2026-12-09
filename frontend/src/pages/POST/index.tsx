@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Bookmark, Heart, MessageCircle, Send, Trash, Loader2 } from "lucide-react";
 import Navbar from "@/pages/NormalComponents/Navbar";
@@ -54,17 +54,15 @@ const PostPage = () => {
     const { mutate: unsaveBlog, isPending: isUnsaving } = useUnsaveBlogMutation(id ?? "", userId);
     const { mutate: deleteBlog, isPending: isDeleting } = useDeleteBlogMutation(id ?? "", userId);
 
-    const [likes, setLikes] = useState<string[]>([]);
+    /* The like mutations patch this blog in the query cache, so `blog.likes` is
+       the only copy of the like state. A local array only drifted from it. */
+    const likes = blog?.likes ?? [];
+    const isLiked = likes.includes(userId);
+
     const [isSaved, setIsSaved] = useState(false);
-
-    useEffect(() => {
-        setLikes(blog?.likes ?? []);
-    }, [blog]);
-
     const [newComment, setNewComment] = useState("");
 
     const comments: TUserComment[] = blog?.comments ?? [];
-    const isLiked = likes.includes(userId);
     const isAuthor = Boolean(blog && userId && blog.authorDetails._id === userId);
 
     const { mutateAsync: commentMutation } = useCommentMutation(id ?? "", {
@@ -86,10 +84,8 @@ const PostPage = () => {
     const handleLike = useCallback(async () => {
         if (!userId) return;
         if (isLiked) {
-            setLikes((prev) => prev.filter((likerId) => likerId !== userId));
             await unlikeBlog(id ?? "");
         } else {
-            setLikes((prev) => [...prev, userId]);
             await likeBlog(id ?? "");
         }
     }, [userId, isLiked, likeBlog, unlikeBlog, id]);

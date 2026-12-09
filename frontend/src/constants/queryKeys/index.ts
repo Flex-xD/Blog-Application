@@ -1,6 +1,10 @@
 export const QUERY_KEYS = {
     // Current logged-in user
     PROFILE: {
+        // Prefix for every profile query. A profile carries embedded blog
+        // documents (userBlogs, saves), so a like has to rewrite it too.
+        ALL: ["profile"] as const,
+
         ME: ["profile", "me"] as const,
         BY_ID: (userId: string) => ["profile", userId] as const,
         FOLLOWERS: (userId: string) =>

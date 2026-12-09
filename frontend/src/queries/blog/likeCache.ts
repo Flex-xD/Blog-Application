@@ -40,8 +40,13 @@ const patchBlog = (
     return changed ? next : value;
 };
 
+/* Blogs live in two places in the cache: the blog queries themselves, and the
+   profile queries, which embed a user's posts (`userBlogs`) and saved posts
+   (`saves`). Missing the second is what left profile cards with a stale heart. */
+const BLOG_CONTAINERS = [QUERY_KEYS.BLOGS.ALL, QUERY_KEYS.PROFILE.ALL] as const;
+
 /**
- * Keeps every cached blog list in step with a like the server just accepted.
+ * Keeps every cached copy of a blog in step with a like the server just accepted.
  * A card's `likes` array is what decides its heart and its count, so patching it
  * is what stops a remount or a back-navigation showing a stale one.
  */
@@ -58,21 +63,23 @@ export const setCachedLike = ({
 }) => {
     if (!userId) return;
 
-    queryClient.setQueriesData(
-        { queryKey: QUERY_KEYS.BLOGS.ALL },
-        (data: unknown) =>
-            patchBlog(data, blogId, (blog) => {
-                const likes = blog.likes ?? [];
-                const hasLiked = likes.includes(userId);
+    const patch = (blog: IBlog) => {
+        const likes = blog.likes ?? [];
+        const hasLiked = likes.includes(userId);
 
-                if (liked === hasLiked) return blog;
+        if (liked === hasLiked) return blog;
 
-                return {
-                    ...blog,
-                    likes: liked
-                        ? [...likes, userId]
-                        : likes.filter((id) => id !== userId),
-                };
-            })
-    );
+        return {
+            ...blog,
+            likes: liked
+                ? [...likes, userId]
+                : likes.filter((id) => id !== userId),
+        };
+    };
+
+    for (const queryKey of BLOG_CONTAINERS) {
+        queryClient.setQueriesData({ queryKey }, (data: unknown) =>
+            patchBlog(data, blogId, patch)
+        );
+    }
 };

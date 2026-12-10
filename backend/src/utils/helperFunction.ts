@@ -1,35 +1,7 @@
 import { Response } from "express"
 import { logger } from "../utils"
 import { isAppError } from "../lib/AppError"
-import { sendFailure, sendSuccess } from "../lib/response"
-
-interface ApiResponse<T> {
-    statusCode: number,
-    success: boolean,
-    msg: string,
-    data?: T | null
-}
-
-export const createApiResponse = <T>({ statusCode, success, msg, data }: { statusCode: number, success: boolean, msg: string, data?: T | null }): ApiResponse<T> => {
-    return {
-        statusCode,
-        success,
-        msg,
-        data
-    }
-}
-
-/**
- * Kept for endpoints that are not converted to `asyncHandler` yet. New code
- * should answer through `sendSuccess`/`sendFailure` in `lib/response`.
- */
-export const sendResponse = <T>(res: Response, { statusCode, success, msg, data }: { statusCode: number, success: boolean, msg: string, data?: T | null }) => {
-    if (success) {
-        return sendSuccess<T>(res, { statusCode, msg, data });
-    }
-    return sendFailure(res, { statusCode, msg });
-}
-
+import { sendFailure } from "../lib/response"
 
 export const toPublicUser = <T extends { password?: string }>(user: T): Omit<T, "password"> => {
     const { password: _password, ...publicUser } = user;

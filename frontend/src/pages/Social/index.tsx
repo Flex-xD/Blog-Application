@@ -13,6 +13,11 @@ import usePopularUserData from "@/queries/social/usePopularUserData";
 import { useUserProfileData } from "@/customHooks/UserDataFetching";
 import type { IUser } from "@/types";
 
+/* The signed-in user's `following` can hold ids or populated user documents.
+   Read both, so the Follow buttons start from the right state. */
+const personId = (person: string | { _id: string }) =>
+    typeof person === "string" ? person : person._id;
+
 const PersonRow = ({
     user,
     isFollowing,
@@ -98,7 +103,7 @@ const SocialComponent = () => {
     const [pendingId, setPendingId] = useState<string | null>(null);
 
     useEffect(() => {
-        if (userData?.following) setFollowingIds(userData.following.map(String));
+        if (userData?.following) setFollowingIds(userData.following.map(personId));
     }, [userData]);
 
     /* Username only. The old filter also matched `email`, which turned a public

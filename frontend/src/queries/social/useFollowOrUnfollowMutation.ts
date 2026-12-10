@@ -39,6 +39,11 @@ const useFollowOrUnfollowMutation = () => {
                 queryClient.invalidateQueries({
                     queryKey: QUERY_KEYS.SOCIAL.SUGGESTIONS(currentUserId),
                 }),
+                // The popular list leaves out people you follow, so a follow or
+                // unfollow makes it stale. Refetch it with the suggestions.
+                queryClient.invalidateQueries({
+                    queryKey: QUERY_KEYS.SOCIAL.POPULAR_SUGGESTIONS(currentUserId),
+                }),
                 queryClient.invalidateQueries({
                     queryKey: QUERY_KEYS.PROFILE.FOLLOWERS(targetUserId),
                 }),

@@ -76,7 +76,16 @@ const Feed = () => {
 
     useEffect(() => {
         if (activeData?.data?.pagination) {
-            setPagination(activeData.data.pagination);
+            const nextPagination = activeData.data.pagination;
+
+            setPagination({
+                ...nextPagination,
+                totalPages:
+                    nextPagination.totalPages ??
+                    Math.ceil(nextPagination.total / nextPagination.limit),
+                nextPage: nextPagination.nextPage ?? null,
+                prevPage: nextPagination.prevPage ?? null,
+            });
         }
     }, [activeData]);
 

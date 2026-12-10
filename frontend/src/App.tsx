@@ -35,7 +35,7 @@ const App = () => {
       isPrivate: false,
       redirectTo: '/feed',
       element: <Auth />,
-      redirectIfAuthenticated: false
+      redirectIfAuthenticated: true
     },
     {
       path: '/profile',

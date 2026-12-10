@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { PenSquare, Search, Users, X } from "lucide-react";
+import { PenSquare, Search, X } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,8 +43,6 @@ const Navbar = () => {
         setIsCreatingBlog(true);
         navigate("/feed");
     };
-
-    const writeLabel = isAuthenticated ? "Write" : "Log in";
 
 
     const updateQuery = (value: string) => {

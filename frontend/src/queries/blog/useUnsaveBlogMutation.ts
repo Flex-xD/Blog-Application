@@ -24,8 +24,7 @@ const useUnsaveBlogMutation = (blogId: string, userId: string) => {
         UnsaveBlogContext
     >({
         mutationFn: async () => {
-            const response = await unsaveBlog(blogId);
-            return response as ApiEnvelope<UnsaveBlogResponse>;
+            return unsaveBlog(blogId);
         },
 
         onMutate: async () => {

@@ -6,7 +6,7 @@ export interface IBlogState {
     setIsCreatingBlog: (isCreationBlog: boolean) => void
 }
 
-export const blogSlice: StateCreator<IBlogState> = (set, get, store) => ({
+export const blogSlice: StateCreator<IBlogState> = (set) => ({
     isCreatingBlog: false,
     setIsCreatingBlog: (isCreatingBlog: boolean) => set({ isCreatingBlog })
 });

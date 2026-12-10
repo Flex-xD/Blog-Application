@@ -414,7 +414,6 @@ export const PopularPosts: React.FC = () => {
                     likes={post.likes}
                     comments={post.comments}
                     createdAt={post.createdAt}
-                    updatedAt={post.updatedAt}
                 />
             ))}
         </div>

@@ -25,8 +25,7 @@ const useSaveBlogMutation = (blogId: string, userId: string) => {
         SaveBlogContext               // Context type for onMutate
     >({
         mutationFn: async () => {
-            const response = await saveBlog(blogId);
-            return response as ApiEnvelope<SaveBlogResponse>;
+            return saveBlog(blogId);
         },
 
         onMutate: async () => {

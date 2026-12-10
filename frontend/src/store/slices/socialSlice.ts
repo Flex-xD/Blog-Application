@@ -6,7 +6,7 @@ export interface ISocialState {
     setIsFollowed: (isFollowed: boolean) => void
 }
 
-export const socialSlice: StateCreator<ISocialState> = (set, get, store) => ({
+export const socialSlice: StateCreator<ISocialState> = (set) => ({
     isFollowed: false,
     setIsFollowed: (isFollowed: boolean) => set({ isFollowed })
 });

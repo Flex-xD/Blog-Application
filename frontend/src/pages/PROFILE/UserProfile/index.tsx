@@ -1,6 +1,6 @@
 
 import * as React from 'react';
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -101,22 +101,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({
             setSavedBlogsCount(savedIds.length);
         }
     }, [savedBlogsData, isCurrentUser]);
-
-    const isBlogSaved = useCallback(
-        (blogId: string) => {
-            if (!blogId) return false;
-
-            const blogIdStr = blogId.toString();
-
-            if (savedBlogIds.includes(blogIdStr)) return true;
-
-            return (
-                Array.isArray(user.saves) &&
-                user.saves.some(savedId => savedId.toString() === blogIdStr)
-            );
-        },
-        [savedBlogIds, user.saves]
-    );
 
     useEffect(() => {
         if (!user.followers || !currentUserId) {

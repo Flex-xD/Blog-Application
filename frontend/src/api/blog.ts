@@ -38,6 +38,16 @@ export interface IFeaturedBlog {
     };
 }
 
+export interface SavedBlogResponse {
+    blogId: string;
+    savedAt: string;
+}
+
+export interface UnsavedBlogResponse {
+    blogId: string;
+    unsavedAt: string;
+}
+
 export interface EnhanceContentPayload {
     title?: string;
     body: string;
@@ -120,16 +130,16 @@ export const deleteBlog = (blogId: string): Promise<ApiEnvelope<null>> =>
         timeout: 30000,
     });
 
-export const saveBlog = (blogId: string): Promise<ApiEnvelope<null>> =>
-    apiRequest<null>({
+export const saveBlog = (blogId: string): Promise<ApiEnvelope<SavedBlogResponse>> =>
+    apiRequest<SavedBlogResponse>({
         method: "POST",
         url: BLOG_ENDPOINTS.SAVE_BLOG(blogId),
         data: {},
         timeout: 30000,
     });
 
-export const unsaveBlog = (blogId: string): Promise<ApiEnvelope<null>> =>
-    apiRequest<null>({
+export const unsaveBlog = (blogId: string): Promise<ApiEnvelope<UnsavedBlogResponse>> =>
+    apiRequest<UnsavedBlogResponse>({
         method: "POST",
         url: BLOG_ENDPOINTS.UNSAVE_BLOG(blogId),
         data: {},

@@ -42,7 +42,7 @@ export const saveUserDocument = async <T extends Document>(
 
 /** The signed-in user's own profile, with their blogs, saves and people. */
 export const findUserProfileById = async (
-    userId?: string | Types.ObjectId
+    userId: string | Types.ObjectId
 ): Promise<IUser | null> =>
     User.findById(userId)
         .select("-password")

@@ -26,7 +26,7 @@ const requireSignedInUser = (userId?: UserId): UserId => {
 };
 
 export const getMyProfile = async (userId?: UserId) => {
-    const user = await findUserProfileById(userId);
+    const user = await findUserProfileById(requireSignedInUser(userId));
 
     if (!user) {
         throw AppError.badRequest("There was an issue fetching user data !");

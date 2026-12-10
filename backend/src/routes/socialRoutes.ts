@@ -1,12 +1,19 @@
 import { Router } from "express"
 import verifyToken from "../middleware/authMiddleware";
-import { followSuggestionForUser, llmTrendingTopics, searchUsersController, updateProfilePicture } from "../controllers/socialController";
+import {
+    followPopularUsersSuggestion,
+    followSuggestionForUser,
+    llmTrendingTopics,
+    searchUsersController,
+    updateProfilePicture,
+} from "../controllers/socialController";
 import { commentOnBlog, likeOnBlog, unlikeBlog } from "../controllers/blog";
 import { upload } from "../middleware/multerMiddleware";
 
 const socialRoutes = Router();
 
 socialRoutes.get("/follow-suggestions", verifyToken, followSuggestionForUser);
+socialRoutes.get("/popular-follow-suggestions", verifyToken, followPopularUsersSuggestion);
 
 // ? LIKE , UNLIKE BLOG
 socialRoutes.post("/:blogToBeLikedId/like", verifyToken, likeOnBlog);

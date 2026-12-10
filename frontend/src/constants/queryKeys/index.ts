@@ -59,6 +59,9 @@ export const QUERY_KEYS = {
         SUGGESTIONS: (userId: string) =>
             ["social", "suggestions", userId] as const,
 
+        POPULAR_SUGGESTIONS: (userId: string) =>
+            ["social", "popular-suggestions", userId] as const,
+
         MUTUALS: (userId: string) =>
             ["social", "mutuals", userId] as const,
 

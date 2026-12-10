@@ -15,6 +15,26 @@ export interface IFeedQuery {
  * The shape list endpoints return: a blog card with just the author fields the
  * feed renders, produced by the shared aggregation projections.
  */
+/**
+ * The user fields suggestion and search endpoints return, produced by the
+ * shared aggregation projection in the social repository.
+ */
+export interface IUserSuggestion {
+    _id: Types.ObjectId;
+    username: string;
+    bio?: string;
+    profilePicture?: {
+        url: string;
+        publicId: string;
+        width?: number;
+        height?: number;
+        format?: string;
+    };
+    followers: Types.ObjectId[];
+    following: Types.ObjectId[];
+    userBlogs?: Types.ObjectId[];
+}
+
 export interface IBlogWithAuthor {
     _id: Types.ObjectId;
     title: string;

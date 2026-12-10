@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import useDebounce from "@/customHooks/useDebounce";
 import useFollowOrUnfollowMutation from "@/customHooks/Follow&Unfollow";
 import useSuggestedUserData from "@/customHooks/SuggestedUserFetching";
+import usePopularUserData from "@/queries/social/usePopularUserData";
 import { useUserProfileData } from "@/customHooks/UserDataFetching";
 import type { IUser } from "@/types";
 
@@ -85,6 +86,9 @@ const SocialComponent = () => {
         isError: isSuggestionsError,
         refetch: refetchSuggestions,
     } = useSuggestedUserData(userData?._id ?? "");
+    const { data: popularUsers, isPending: isPopularPending } = usePopularUserData(
+        userData?._id ?? ""
+    );
 
     const { mutateAsync: followMutate } = useFollowOrUnfollowMutation();
 
@@ -131,6 +135,13 @@ const SocialComponent = () => {
         },
         [followingIds, followMutate, userData?._id]
     );
+
+    /* Popular people can also be in the list above. Drop those, so the page
+       shows each person once. */
+    const popularPeers = useMemo(() => {
+        const shownIds = new Set((suggestedUsers ?? []).map((user) => user._id));
+        return (popularUsers ?? []).filter((user) => !shownIds.has(user._id));
+    }, [popularUsers, suggestedUsers]);
 
     const isSearching = debouncedQuery.trim().length > 0;
 
@@ -198,6 +209,28 @@ const SocialComponent = () => {
                             ))}
                         </ul>
                     </>
+                )}
+
+                {!isSearching && (isPopularPending || popularPeers.length > 0) && (
+                    <section className="mt-14">
+                        <h2 className="font-serif text-2xl tracking-tight">Popular writers</h2>
+
+                        {isPopularPending ? (
+                            <PeopleSkeleton />
+                        ) : (
+                            <ul className="mt-3 divide-y divide-border border-y border-border">
+                                {popularPeers.map((user) => (
+                                    <PersonRow
+                                        key={user._id}
+                                        user={user}
+                                        isFollowing={followingIds.includes(user._id)}
+                                        isPending={pendingId === user._id}
+                                        onFollow={handleFollow}
+                                    />
+                                ))}
+                            </ul>
+                        )}
+                    </section>
                 )}
             </main>
         </>

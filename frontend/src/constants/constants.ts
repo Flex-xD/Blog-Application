@@ -34,6 +34,7 @@ export const SOCIAL_ENDPOINTS = {
     UNFOLLOW_USER: (userToFollowId: string) =>
         `/user/${userToFollowId}/unfollow`,
     USER_SUGGESTIONS: "/social/follow-suggestions",
+    POPULAR_USER_SUGGESTIONS: "/social/popular-follow-suggestions",
     LIKE_BLOG: (blogToLikeId: string) => `/social/${blogToLikeId}/like`,
     UNLIKE_BLOG: (blogToUnlikeId: string) =>
         `/social/${blogToUnlikeId}/unlike`,

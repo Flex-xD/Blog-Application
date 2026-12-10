@@ -104,6 +104,12 @@ export const getFollowSuggestions = (): Promise<IUser[]> =>
         url: SOCIAL_ENDPOINTS.USER_SUGGESTIONS,
     });
 
+export const getPopularUserSuggestions = (): Promise<IUser[]> =>
+    apiRequestData<IUser[]>({
+        method: "GET",
+        url: SOCIAL_ENDPOINTS.POPULAR_USER_SUGGESTIONS,
+    });
+
 export const getPublicProfile = (userId: string): Promise<IUser> =>
     apiRequestData<IUser>({
         method: "GET",

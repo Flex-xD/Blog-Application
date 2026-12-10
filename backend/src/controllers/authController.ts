@@ -1,16 +1,10 @@
-import { Request, Response } from "express";
-import jwt from "jsonwebtoken";
-import bcrypt from "bcryptjs";
-import User, { IUser } from "../models/userModel";
+import type { Response } from "express";
 import { StatusCodes } from "http-status-codes";
-import { authControllerType } from "../types/index.js";
-import { toPublicUser } from "../utils/helperFunction";
-import { AppError } from "../lib/AppError";
 import { asyncHandler } from "../lib/asyncHandler";
 import { sendSuccess } from "../lib/response";
-
-const SESSION_TTL_MS = 3 * 24 * 60 * 60 * 1000;
-const SESSION_TTL_SECONDS = SESSION_TTL_MS / 1000;
+import { SESSION_TTL_MS, loginUser, registerUser } from "../services/authService";
+import type { AuthSession } from "../services/authService";
+import type { authControllerType } from "../types";
 
 const isProduction = process.env.NODE_ENV === "production";
 const cookieOptions = {
@@ -23,90 +17,41 @@ const cookieOptions = {
 
 const { maxAge: _maxAge, ...clearCookieOptions } = cookieOptions;
 
-const createtoken = async (userId: string, email: string) => {
-    return jwt.sign({ userId, email }, process.env.JWT_SECRET as string, { expiresIn: SESSION_TTL_SECONDS });
-}
-
-export const registerController = asyncHandler(async (req: Request, res: Response) => {
-    const { email, username, password } = req.body as authControllerType;
-    if (!email || !username || !password) {
-        throw AppError.badRequest("Please fill in all the fields !");
-    }
-    const existingUser = await User.findOne({
-        $or: [{ email }, { username }]
-    });
-
-    if (existingUser) {
-        if (existingUser.email === email) {
-            throw AppError.badRequest("Email already exists!");
-        } else {
-            throw AppError.badRequest("Username already taken!");
-        }
-    }
-    const usernameRegex = /^[a-z_.]+$/;
-    if (!usernameRegex.test(username)) {
-        throw AppError.badRequest("Username can only contain lowercase letters, underscores (_), and dots (.)");
-    }
-    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)/;
-    if (!passwordRegex.test(password)) {
-        throw AppError.badRequest("Password must contain at least one letter and one number !");
-    }
-
-    const user: IUser = await User.create({
-        email,
-        username,
-        password,
-        profilePicture: {
-            url: "",
-            width: 0,
-            height: 0,
-            publicId: "",
-            format: ""
-        },
-        following: [],
-        followers: [],
-        bio: "",
-        saves: [],
-        userBlogs: [],
-    });
-    const token = await createtoken(user._id.toString(), user.email);
+const startSession = (res: Response, { user, token }: AuthSession) => {
     res.cookie("token", token, cookieOptions);
+    return user;
+};
+
+export const registerController = asyncHandler(async (req, res) => {
+    const session = await registerUser(req.body as authControllerType);
+
     return sendSuccess(res, {
         statusCode: StatusCodes.CREATED,
         msg: "User Registered !",
-        data: toPublicUser(user.toObject())
+        data: startSession(res, session),
     });
-})
+});
 
-export const loginController = asyncHandler(async (req: Request, res: Response) => {
-    const { email, password, username } = req.body as authControllerType;
-    if ((!email && !username) || !password) {
-        throw AppError.badRequest("Please fill in all the fields!");
-    }
-    const user: IUser | null = await User.findOne({ $or: [{ email }, { username }] });
-    if (!user) {
-        throw AppError.badRequest("User does not exist !");
-    }
-    const match = await bcrypt.compare(password, user.password);
-    if (!match) {
-        throw AppError.badRequest("Invalid credentials !");
-    }
+export const loginController = asyncHandler(async (req, res) => {
+    const session = await loginUser(req.body as authControllerType);
+
+    // An old cookie is replaced only after the new credentials are accepted.
     if (req.cookies.token) {
         res.clearCookie("token", clearCookieOptions);
     }
-    const token = await createtoken(user._id.toString(), user.email);
-    res.cookie("token", token, cookieOptions);
+
     return sendSuccess(res, {
         statusCode: StatusCodes.OK,
         msg: "User logged In !",
-        data: toPublicUser(user.toObject())
+        data: startSession(res, session),
     });
-})
+});
 
-export const logoutController = asyncHandler(async (req: Request, res: Response) => {
+export const logoutController = asyncHandler(async (_req, res) => {
     res.clearCookie("token", clearCookieOptions);
+
     return sendSuccess(res, {
         statusCode: StatusCodes.OK,
-        msg: "User Logged Out !"
+        msg: "User Logged Out !",
     });
-})
+});

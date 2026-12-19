@@ -14,7 +14,9 @@ export interface IUser {
         publicId: string
     };
     followers: string[];
-    following: string[];
+    /* The profile endpoints populate this list, so entries can be user ids or
+       the populated user documents. */
+    following: (string | IUser)[];
     saves: string[];
     userBlogs: string[];
     createdAt: Date;

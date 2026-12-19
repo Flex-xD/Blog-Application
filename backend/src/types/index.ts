@@ -1,4 +1,5 @@
 import type { Types } from "mongoose";
+import type { TUserComment } from "../models/blogModel";
 
 export type authControllerType = {
     email?: string,
@@ -41,8 +42,8 @@ export interface IBlogWithAuthor {
     image: string;
     body: string;
     createdAt: Date;
-    likes: any[];
-    comments: any[];
+    likes: Types.ObjectId[];
+    comments: TUserComment[];
     authorDetails: {
         _id: Types.ObjectId;
         username: string;

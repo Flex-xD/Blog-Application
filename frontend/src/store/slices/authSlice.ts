@@ -15,13 +15,6 @@ export const authSlice: StateCreator<IAuthState> = (set) => ({
 
     setIsAuthenticated: (isAuthenticated) => {
         set({ isAuthenticated });
-
-        // Additional safety: Also set in localStorage directly
-        if (isAuthenticated) {
-            localStorage.setItem('auth-backup', 'true');
-        } else {
-            localStorage.removeItem('auth-backup');
-        }
     },
 
     setHydrated: (hydrated) => {
@@ -30,7 +23,6 @@ export const authSlice: StateCreator<IAuthState> = (set) => ({
 
     logout: () => {
         // Clear everything on logout
-        localStorage.removeItem('auth-backup');
         set({ isAuthenticated: false });
     },
 });

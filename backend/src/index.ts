@@ -9,6 +9,7 @@ import LLMRouter from "./routes/LLMProcessing";
 import userActivityRouter from "./routes/userActivityRoutes";
 import socialRoutes from "./routes/socialRoutes";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
+import { csrfOriginCheck } from "./middleware/csrfProtection";
 
 dotenv.config();
 
@@ -28,6 +29,9 @@ const corsOptions = {
 app.use(express.json());
 app.use(cookieParser());
 app.use(cors(corsOptions));
+if (process.env.NODE_ENV === "production") {
+    app.use(csrfOriginCheck(allowedOrigins));
+}
 app.use("/api/auth", authRouter);
 app.use("/api/llm", LLMRouter);
 app.use("/api/blog", blogRouter);

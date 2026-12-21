@@ -44,9 +44,8 @@ export const parsePagination = (
 /**
  * Builds the `pagination` object every list endpoint answers with.
  *
- * `totalPages` can be overridden because the search endpoint deliberately
- * counts pages in units of its smaller "follow" slice; clients already rely on
- * that number, so it is passed in rather than recomputed from `limit`.
+ * `totalPages` can be overridden when a caller paginates a mixed result set
+ * differently from `total / limit`.
  */
 export const buildPaginationMeta = ({
     page,

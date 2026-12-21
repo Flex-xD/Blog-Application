@@ -1,6 +1,6 @@
 import { apiRequest, apiRequestData } from "@/api/http";
 import type { ApiEnvelope } from "@/api/http";
-import { SOCIAL_ENDPOINTS, USER_ENDPOINTS } from "@/constants/constants";
+import { BLOG_ENDPOINTS, SOCIAL_ENDPOINTS, USER_ENDPOINTS } from "@/constants/constants";
 import type { IUser, TUserComment } from "@/types";
 
 export interface TrendingTopic {
@@ -45,13 +45,13 @@ export const unfollowUser = (
 export const likeBlog = (blogId: string): Promise<ApiEnvelope<null>> =>
     apiRequest<null>({
         method: "POST",
-        url: SOCIAL_ENDPOINTS.LIKE_BLOG(blogId),
+        url: BLOG_ENDPOINTS.LIKE_BLOG(blogId),
     });
 
 export const unlikeBlog = (blogId: string): Promise<ApiEnvelope<null>> =>
     apiRequest<null>({
         method: "POST",
-        url: SOCIAL_ENDPOINTS.UNLIKE_BLOG(blogId),
+        url: BLOG_ENDPOINTS.UNLIKE_BLOG(blogId),
     });
 
 export const commentOnBlog = (
@@ -60,7 +60,7 @@ export const commentOnBlog = (
 ): Promise<ApiEnvelope<TUserComment>> =>
     apiRequest<TUserComment>({
         method: "POST",
-        url: SOCIAL_ENDPOINTS.COMMENT_BLOG(blogId),
+        url: BLOG_ENDPOINTS.COMMENT_BLOG(blogId),
         data: { commentBody },
         timeout: 30000,
     });

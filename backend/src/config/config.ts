@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { logger } from "../utils";
 
 const connectDB = async () => {
     try {
@@ -7,9 +8,10 @@ const connectDB = async () => {
             throw new Error("Invalid MongoDB URI !")
         }
         const conn = await mongoose.connect(mongoURI);
-        console.log(`DB connected to ✅ : ${conn.connection.host}`);
+        logger.info(`DB connected to: ${conn.connection.host}`);
     } catch (error) {
-        console.log({error});
+        const message = error instanceof Error ? error.message : String(error);
+        logger.error(`MongoDB connection failed: ${message}`);
     }
 }
 

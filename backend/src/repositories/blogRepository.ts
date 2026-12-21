@@ -107,37 +107,35 @@ export const findRandomFeedBlogCards = async ({
     return Blog.aggregate<IBlogWithAuthor>(pipeline);
 };
 
-/** Search results from people the user does not follow, titles first. */
-export const findRandomSearchBlogCards = async ({
-    excludedAuthorIds,
+const buildSearchMatch = (regex: RegExp): PipelineStage.Match["$match"] => ({
+    createdAt: { $lte: new Date() },
+    $or: [
+        { title: { $regex: regex } },
+        { body: { $regex: regex } },
+    ],
+});
+
+/** Search results across all authors: title matches first, then followed authors. */
+export const findSearchBlogCards = async ({
+    followingIds,
+    regex,
     skip,
     limit,
-    regex,
 }: {
-    excludedAuthorIds: Types.ObjectId[];
+    followingIds: Types.ObjectId[];
+    regex: RegExp;
     skip: number;
     limit: number;
-    regex: RegExp;
 }): Promise<IBlogWithAuthor[]> => {
     const pipeline: PipelineStage[] = [
-        {
-            $match: {
-                "authorDetails._id": { $nin: excludedAuthorIds },
-                createdAt: { $lte: new Date() },
-                $or: [
-                    { title: { $regex: regex } },
-                    { body: { $regex: regex } },
-                ],
-            },
-        },
+        { $match: buildSearchMatch(regex) },
         {
             $addFields: {
-                sortPriority: {
-                    $cond: [{ $regexMatch: { input: "$title", regex } }, 1, 2],
-                },
+                titleMatch: { $regexMatch: { input: "$title", regex } },
+                isFollowing: { $in: ["$authorDetails._id", followingIds] },
             },
         },
-        { $sort: { sortPriority: 1, createdAt: -1 } },
+        { $sort: { titleMatch: -1, isFollowing: -1, createdAt: -1 } },
         { $skip: skip },
         { $limit: limit },
         { $project: BLOG_CARD_PROJECTION },
@@ -145,6 +143,9 @@ export const findRandomSearchBlogCards = async ({
 
     return Blog.aggregate<IBlogWithAuthor>(pipeline);
 };
+
+export const countSearchBlogCards = async (regex: RegExp): Promise<number> =>
+    Blog.countDocuments(buildSearchMatch(regex));
 
 export const findPopularBlogCards = async ({
     skip,

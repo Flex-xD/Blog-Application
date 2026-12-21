@@ -3,6 +3,7 @@ import './index.css'
 import App from './App.tsx'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'sonner'
+import { ErrorBoundary } from '@/pages/FEED/FeedComponents/ErrorBoundary'
 
 const queryCleint = new QueryClient({
   defaultOptions: {
@@ -21,7 +22,9 @@ const queryCleint = new QueryClient({
 
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryCleint}>
+    <ErrorBoundary>
       <App />
+    </ErrorBoundary>
     <Toaster position="top-right" richColors />
   </QueryClientProvider>
 )

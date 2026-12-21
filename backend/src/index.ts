@@ -10,6 +10,7 @@ import userActivityRouter from "./routes/userActivityRoutes";
 import socialRoutes from "./routes/socialRoutes";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { csrfOriginCheck } from "./middleware/csrfProtection";
+import { logger } from "./utils";
 
 dotenv.config();
 
@@ -46,5 +47,5 @@ app.use(errorHandler);
 
 app.listen(port, () => {
     connectDB()
-    console.log(`Server running on port : ${port}`);
+    logger.info(`Server running on port : ${port}`);
 })

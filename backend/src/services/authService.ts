@@ -1,10 +1,12 @@
 import bcrypt from "bcryptjs";
+import { createHash, randomUUID } from "crypto";
 import jwt from "jsonwebtoken";
 import { AppError } from "../lib/AppError";
 import { toPublicUser } from "../utils/helperFunction";
 import type { IUser } from "../models/userModel";
 import type { authControllerType } from "../types";
 import { createUser, findUserByEmailOrUsername } from "../repositories/authRepository";
+import { addRevokedToken, isTokenRevoked } from "../repositories/tokenRepository";
 
 /**
  * Auth rules, with persistence delegated to the repository.
@@ -22,12 +24,42 @@ const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d)/;
 const createToken = (userId: string, email: string) =>
     jwt.sign({ userId, email }, process.env.JWT_SECRET as string, {
         expiresIn: SESSION_TTL_SECONDS,
+        jwtid: randomUUID(),
     });
 
 export interface AuthSession {
     user: Omit<IUser, "password">;
     token: string;
 }
+
+interface SessionTokenPayload {
+    userId: string;
+    exp?: number;
+}
+
+const hashToken = (token: string) =>
+    createHash("sha256").update(token).digest("hex");
+
+export const revokeSessionToken = async (token?: string): Promise<void> => {
+    if (!token) return;
+
+    let decoded: SessionTokenPayload;
+    try {
+        decoded = jwt.verify(token, process.env.JWT_SECRET as string) as SessionTokenPayload;
+    } catch {
+        // An invalid or expired token can no longer authenticate requests.
+        return;
+    }
+
+    const expiresAt = decoded.exp
+        ? new Date(decoded.exp * 1000)
+        : new Date(Date.now() + SESSION_TTL_MS);
+
+    await addRevokedToken({ tokenHash: hashToken(token), expiresAt });
+};
+
+export const isSessionTokenRevoked = async (token: string): Promise<boolean> =>
+    isTokenRevoked(hashToken(token));
 
 export const registerUser = async ({
     email,

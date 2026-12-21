@@ -20,6 +20,9 @@ export const BLOG_ENDPOINTS = {
     SAVE_BLOG: (blogId: string) => `/blog/${blogId}/save-blog`,
     POPULAR: "/blog/popular-blogs",
     SINGLE_BLOG: (blogId: string) => `/blog/${blogId}`,
+    LIKE_BLOG: (blogToLikeId: string) => `/blog/${blogToLikeId}/like`,
+    UNLIKE_BLOG: (blogToUnlikeId: string) => `/blog/${blogToUnlikeId}/unlike`,
+    COMMENT_BLOG: (blogId: string) => `/blog/${blogId}/comment`,
 
     FEATURED: "/blog/featured",
 
@@ -35,10 +38,6 @@ export const SOCIAL_ENDPOINTS = {
         `/user/${userToFollowId}/unfollow`,
     USER_SUGGESTIONS: "/social/follow-suggestions",
     POPULAR_USER_SUGGESTIONS: "/social/popular-follow-suggestions",
-    LIKE_BLOG: (blogToLikeId: string) => `/social/${blogToLikeId}/like`,
-    UNLIKE_BLOG: (blogToUnlikeId: string) =>
-        `/social/${blogToUnlikeId}/unlike`,
-    COMMENT_BLOG: (blogId: string) => `/social/${blogId}/comment`,
     UPDATE_PROFILE_PICTURE: "/social/update-profile-picture",
     SEARCH_USERS: "/social/search-users",
     TRENDING_TOPICS: "/social/trending-topics",

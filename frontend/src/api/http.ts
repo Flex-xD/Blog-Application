@@ -1,5 +1,6 @@
 import axios from "axios";
 import type { AxiosRequestConfig } from "axios";
+import { handleResponseError } from "@/api/responseInterceptor";
 
 /**
  * The one response envelope every backend endpoint returns.
@@ -33,6 +34,11 @@ const apiClient = axios.create({
         "Content-Type": "application/json",
     },
 });
+
+apiClient.interceptors.response.use(
+    (response) => response,
+    handleResponseError
+);
 
 /** Performs a request and hands back the full envelope. */
 export const apiRequest = async <T>(

@@ -7,6 +7,7 @@ import {
     blogExists,
     countAllBlogs,
     countBlogCardsByAuthors,
+    countSearchBlogCards,
     deleteBlogById,
     findBlogById,
     findBlogCardsByAuthors,
@@ -15,7 +16,7 @@ import {
     findLikedBlog,
     findPopularBlogCards,
     findRandomFeedBlogCards,
-    findRandomSearchBlogCards,
+    findSearchBlogCards,
     pushComment,
     removeLike,
     saveNewBlog,
@@ -98,7 +99,6 @@ export const createBlog = async ({
         user.userBlogs.push(userBlog._id);
         await user.save({ session });
         await session.commitTransaction();
-        console.log("Blog created successfully ! : ", userBlog);
         return userBlog;
     } catch (error) {
         await session.abortTransaction();
@@ -282,8 +282,6 @@ export const searchBlogs = async ({
 
     const { page: pageNum, limit: limitNum } = parsePagination({ page, limit }, { strict: true });
 
-    const followLimit = Math.ceil(limitNum * 0.3);
-    const randomLimit = limitNum - followLimit;
     const following: Types.ObjectId[] = [
         ...user.following,
         new Types.ObjectId(userId),
@@ -292,37 +290,15 @@ export const searchBlogs = async ({
     const escapedQuery = query.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
     const regexQuery = new RegExp(`\\b${escapedQuery}\\b`, "i");
 
-    const followBlogs = await findBlogCardsByAuthors({
-        authorIds: following,
-        skip: (pageNum - 1) * followLimit,
-        limit: followLimit,
-        regex: regexQuery,
-    });
-
-    let randomBlogs: Awaited<ReturnType<typeof findRandomSearchBlogCards>> = [];
-    if (pageNum === 1 || followBlogs.length < followLimit) {
-        const actualRandomLimit = pageNum === 1 ? randomLimit : Math.max(0, limitNum - followBlogs.length);
-
-        if (actualRandomLimit > 0) {
-            randomBlogs = await findRandomSearchBlogCards({
-                excludedAuthorIds: following,
-                skip: (pageNum - 1) * actualRandomLimit,
-                limit: actualRandomLimit,
-                regex: regexQuery,
-            });
-        }
-    }
-
-    const blogs = [...followBlogs, ...randomBlogs];
-
-    const totalFollowBlogs = await countBlogCardsByAuthors({
-        authorIds: following,
-        regex: regexQuery,
-    });
-
-    // Counted in "follow" slices on purpose: this is the number the search page
-    // has always paged against, so it is kept as-is.
-    const totalPages = Math.ceil(totalFollowBlogs / followLimit);
+    const [blogs, totalBlogs] = await Promise.all([
+        findSearchBlogCards({
+            followingIds: following,
+            regex: regexQuery,
+            skip: (pageNum - 1) * limitNum,
+            limit: limitNum,
+        }),
+        countSearchBlogCards(regexQuery),
+    ]);
 
     if (blogs.length === 0) {
         return {
@@ -344,8 +320,8 @@ export const searchBlogs = async ({
         pagination: buildPaginationMeta({
             page: pageNum,
             limit: limitNum,
-            total: totalFollowBlogs,
-            totalPages,
+            total: totalBlogs,
+            totalPages: Math.ceil(totalBlogs / limitNum),
         }),
     };
 };

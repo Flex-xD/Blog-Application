@@ -2,7 +2,7 @@ import type { Response } from "express";
 import { StatusCodes } from "http-status-codes";
 import { asyncHandler } from "../lib/asyncHandler";
 import { sendSuccess } from "../lib/response";
-import { SESSION_TTL_MS, loginUser, registerUser } from "../services/authService";
+import { SESSION_TTL_MS, loginUser, registerUser, revokeSessionToken } from "../services/authService";
 import type { AuthSession } from "../services/authService";
 import type { authControllerType } from "../types";
 
@@ -47,7 +47,8 @@ export const loginController = asyncHandler(async (req, res) => {
     });
 });
 
-export const logoutController = asyncHandler(async (_req, res) => {
+export const logoutController = asyncHandler(async (req, res) => {
+    await revokeSessionToken(req.cookies.token);
     res.clearCookie("token", clearCookieOptions);
 
     return sendSuccess(res, {

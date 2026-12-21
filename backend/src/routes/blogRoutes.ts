@@ -11,8 +11,10 @@ import {
     getSingleBlogController,
     getUserBlogs,
     getUserSavedBlogs,
+    likeOnBlog,
     saveBlog,
     searchBlogsController,
+    unlikeBlog,
     unsaveBlogController,
     userFollowingBlogsController
 } from "../controllers/blog";
@@ -37,6 +39,11 @@ blogRouter.post("/create", verifyToken, upload.single("image"), createBlogContro
 blogRouter.post("/:blogId/save-blog", verifyToken, saveBlog);
 blogRouter.post("/:blogId/unsave-blog", verifyToken, unsaveBlogController);
 blogRouter.delete("/:blogId/delete-blog", verifyToken, deleteUserBlog);
+
+// ? BLOG INTERACTIONS
+blogRouter.post("/:blogToBeLikedId/like", verifyToken, likeOnBlog);
+blogRouter.post("/:blogToUnlikeId/unlike", verifyToken, unlikeBlog);
+blogRouter.post("/:blogId/comment", verifyToken, commentOnBlog);
 
 // ? SINGLE POST — public read
 blogRouter.get("/:blogId", getSingleBlogController);

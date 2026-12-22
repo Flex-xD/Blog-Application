@@ -1,4 +1,4 @@
-import useFeaturedBlogs, { type IFeaturedBlog } from "@/customHooks/FeaturedBlogs";
+import useFeaturedBlogs, { type IFeaturedBlog } from "@/queries/blog/useFeaturedBlogs";
 import { SAMPLE_POSTS } from "@/constants/samplePosts";
 import type { IExhibitPost } from "@/pages/NormalComponents/PostExhibit";
 

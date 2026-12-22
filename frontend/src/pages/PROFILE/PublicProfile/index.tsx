@@ -1,7 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useAppStore } from '@/store';
-import { useUserProfileData } from '@/customHooks/UserDataFetching';
-import { usePublicProfileData } from '@/customHooks/PublicProfile';
+import { useUserProfileData } from '@/queries/auth/useUserProfileData';
+import { usePublicProfileData } from '@/queries/social/usePublicProfileData';
 import Navbar from '@/pages/NormalComponents/Navbar';
 import { UserProfile } from '../UserProfile';
 import type { IBlog } from '@/types';

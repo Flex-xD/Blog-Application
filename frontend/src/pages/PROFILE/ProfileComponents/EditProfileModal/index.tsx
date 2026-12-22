@@ -8,7 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { useUpdateProfilePicture } from "@/customHooks/UpdateProfilePicture";
+import { useUpdateProfilePicture } from "@/queries/social/useUpdateProfilePicture";
 
 interface EditProfileModalProps {
     isOpen: boolean;

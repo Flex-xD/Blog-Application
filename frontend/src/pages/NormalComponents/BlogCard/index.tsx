@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Heart, MessageCircle, ArrowRight, Bookmark, Clock } from "lucide-react";
 import { useState, useEffect, useCallback, memo } from "react";
 import { Card } from "@/components/ui/card";
-import useLikeMutation from "@/customHooks/LikeBlogMutation";
-import useUnLikeMutation from "@/customHooks/UnlikeBlogMutation";
-import useSaveBlogMutation from "@/customHooks/SaveBlogMutation";
-import useUnsaveBlogMutation from "@/customHooks/unsaveBlog";
-import { useUserProfileData } from "@/customHooks/UserDataFetching";
+import useLikeMutation from "@/queries/social/useLikeMutation";
+import useUnLikeMutation from "@/queries/social/useUnLikeMutation";
+import useSaveBlogMutation from "@/queries/blog/useSaveBlogMutation";
+import useUnsaveBlogMutation from "@/queries/blog/useUnsaveBlogMutation";
+import { useUserProfileData } from "@/queries/auth/useUserProfileData";
 import { CommentModal } from "./components/CommentModal";
 import type { TUserComment } from "@/types";
 

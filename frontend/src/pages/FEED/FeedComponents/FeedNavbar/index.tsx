@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppStore } from "@/store";
-import { useUserProfileData } from "@/customHooks/UserDataFetching";
+import { useUserProfileData } from "@/queries/auth/useUserProfileData";
 
 interface FeedNavbarProps {
     searchQuery: string;

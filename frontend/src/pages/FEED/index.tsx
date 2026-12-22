@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useAppStore } from "@/store";
 import CreateBlogCard from "./FeedComponents/CreateBlogCard";
-import { useUserProfileData } from "@/customHooks/UserDataFetching";
+import { useUserProfileData } from "@/queries/auth/useUserProfileData";
 import { FeedNavbar } from "./FeedComponents/FeedNavbar";
 import RightSidebar from "./FeedComponents/RightSidebar";
 import CreateBlogCardModal from "./FeedComponents/CreateBlogcardModal";
@@ -13,7 +13,7 @@ import useFeedRefresh from "@/customHooks/RefreshFeeds";
 import useFeedData from "@/customHooks/MainFeedData";
 import BlogFormProvider from "@/context";
 import type { IBlog } from "@/types";
-import type { UserFeedData } from "@/customHooks/UserFeedFetching";
+import type { UserFeedData } from "@/queries/blog/useUserFeedData";
 
 const NEW_POSTS_POLL_MS = 60_000;
 

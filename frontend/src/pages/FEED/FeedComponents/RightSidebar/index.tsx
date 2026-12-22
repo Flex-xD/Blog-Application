@@ -1,7 +1,7 @@
 import React from "react";
 import { AlertCircle, ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
-import useTrendingTopics from "@/customHooks/TrendingTopicsFetching";
+import useTrendingTopics from "@/queries/social/useTrendingTopics";
 
 interface TrendingTopic {
     id: string;

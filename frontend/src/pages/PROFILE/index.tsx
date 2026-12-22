@@ -1,4 +1,4 @@
-import { useUserProfileData } from "@/customHooks/UserDataFetching";
+import { useUserProfileData } from "@/queries/auth/useUserProfileData";
 import { UserProfile } from "./UserProfile";
 import { Loader } from "lucide-react";
 import type { IBlog } from "@/types";

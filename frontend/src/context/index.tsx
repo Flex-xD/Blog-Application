@@ -1,4 +1,4 @@
-import usePostUserBlog from "@/customHooks/PostUserBlog";
+import usePostUserBlog from "@/queries/blog/usePostUserBlog";
 import type { BlogFormAction, BlogFormState } from "@/types";
 import { createContext, useCallback, useReducer } from "react";
 import { toast } from "sonner";

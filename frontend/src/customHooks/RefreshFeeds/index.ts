@@ -1,7 +1,7 @@
 import { useCallback } from "react";
-import type { UserFeedData } from "../UserFeedFetching";
-import type { UserFollowingBlogsData } from "../FollowingBlogs";
-import type { PopularBlogsData } from "../PopularBlogsFetching";
+import type { UserFeedData } from "@/queries/blog/useUserFeedData";
+import type { UserFollowingBlogsData } from "@/queries/blog/useUserFollowingBlogsData";
+import type { PopularBlogsData } from "@/queries/blog/usePopularBlogs";
 import type { QueryObserverResult } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
 

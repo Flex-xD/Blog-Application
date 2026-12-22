@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import useDebounce from "@/customHooks/useDebounce";
-import useFollowOrUnfollowMutation from "@/customHooks/Follow&Unfollow";
-import useSuggestedUserData from "@/customHooks/SuggestedUserFetching";
+import useFollowOrUnfollowMutation from "@/queries/social/useFollowOrUnfollowMutation";
+import useSuggestedUserData from "@/queries/social/useSuggestedUserData";
 import usePopularUserData from "@/queries/social/usePopularUserData";
-import { useUserProfileData } from "@/customHooks/UserDataFetching";
+import { useUserProfileData } from "@/queries/auth/useUserProfileData";
 import type { IUser } from "@/types";
 
 /* The signed-in user's `following` can hold ids or populated user documents.

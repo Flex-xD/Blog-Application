@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import type { AxiosError } from "axios";
 import { Button } from "@/components/ui/button";
-import useAuthMutation from "@/customHooks/AuthMutation";
+import useAuthMutation from "@/queries/auth/useAuthMutation";
 import useExhibitPosts from "@/customHooks/ExhibitPosts";
 import { cn } from "@/lib/utils";
 import PostExhibit from "../NormalComponents/PostExhibit";

@@ -27,8 +27,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import FollowListDialog from '../ProfileComponents/followersAndFollowingModal';
 import { EditProfileModal } from '../ProfileComponents/EditProfileModal';
-import useFollowOrUnfollowMutation from '@/customHooks/Follow&Unfollow';
-import useUnsaveBlogMutation from '@/customHooks/unsaveBlog';
+import useFollowOrUnfollowMutation from '@/queries/social/useFollowOrUnfollowMutation';
+import useUnsaveBlogMutation from '@/queries/blog/useUnsaveBlogMutation';
 import { useAppStore } from '@/store';
 import { useNavigate } from 'react-router-dom';
 

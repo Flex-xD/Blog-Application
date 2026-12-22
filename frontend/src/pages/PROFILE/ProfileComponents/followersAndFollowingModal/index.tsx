@@ -10,7 +10,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import useFollowOrUnfollowMutation from '@/customHooks/Follow&Unfollow';
+import useFollowOrUnfollowMutation from '@/queries/social/useFollowOrUnfollowMutation';
 
 interface FollowListDialogProps {
     currentUser: IUser;

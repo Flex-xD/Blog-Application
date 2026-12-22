@@ -1,5 +1,5 @@
 
-import usePopularBlogs from "@/customHooks/PopularBlogsFetching";
+import usePopularBlogs from "@/queries/blog/usePopularBlogs";
 import { BlogCard } from "@/pages/NormalComponents/BlogCard";
 import type { IBlog, IUser } from "@/types";
 import * as React from "react";

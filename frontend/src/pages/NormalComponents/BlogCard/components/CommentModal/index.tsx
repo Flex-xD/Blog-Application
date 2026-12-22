@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Loader2, Send } from 'lucide-react';
-import useCommentMutation from '@/customHooks/CommentOnBlog';
+import useCommentMutation from '@/queries/social/useCommentMutation';
 import type { IUser, TUserComment } from '@/types';
 
 interface CommentModalProps {

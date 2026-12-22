@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import useUserFeedData from "../UserFeedFetching";
-import useUserFollowingBlogsData from "../FollowingBlogs";
-import usePopularBlogs from "../PopularBlogsFetching";
-import useSearchBlogsQuery from "../SearchBlogs";
+import useUserFeedData from "@/queries/blog/useUserFeedData";
+import useUserFollowingBlogsData from "@/queries/blog/useUserFollowingBlogsData";
+import usePopularBlogs from "@/queries/blog/usePopularBlogs";
+import useSearchBlogsQuery from "@/queries/blog/useSearchBlogsQuery";
 
 const useFeedData = (userId: string, activeTab: string, searchQuery: string, page: number) => {
     const { data: userFeedData, isPending: userFeedPending, error: userFeedError, refetch: refetchFeed } = useUserFeedData(

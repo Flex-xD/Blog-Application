@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/dialog';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import useEnhanceContentMutation from '@/customHooks/AIEnhancement';
+import useEnhanceContentMutation from '@/queries/blog/useEnhanceContentMutation';
 import { BlogFormContext } from '@/context';
 
 interface CreateAIModalProps {

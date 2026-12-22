@@ -3,7 +3,7 @@ import type { IAuthRequest } from "../../middleware/authMiddleware";
 import { AppError } from "../../lib/AppError";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { sendSuccess } from "../../lib/response";
-import { createBlog, deleteUserBlog as deleteUserBlogService } from "../../services/blogService";
+import { createBlog, deleteUserBlog as deleteUserBlogService } from "../../services/blogWriteService";
 
 export const createBlogController = asyncHandler<IAuthRequest>(async (req, res) => {
     const { userId } = req;

@@ -9,7 +9,7 @@ import {
     saveBlog as saveBlogService,
     unlikeBlog as unlikeBlogService,
     unsaveBlog as unsaveBlogService,
-} from "../../services/blogService";
+} from "../../services/blogInteractionService";
 
 export const likeOnBlog = asyncHandler<IAuthRequest>(async (req, res) => {
     const { userId } = req;

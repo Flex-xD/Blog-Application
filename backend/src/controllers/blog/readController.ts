@@ -7,7 +7,7 @@ import {
     getSingleBlog,
     getUserBlogs as getUserBlogsService,
     getUserSavedBlogs as getUserSavedBlogsService,
-} from "../../services/blogService";
+} from "../../services/blogReadService";
 
 export const getUserBlogs = asyncHandler<IAuthRequest>(async (req, res) => {
     const { userId } = req;

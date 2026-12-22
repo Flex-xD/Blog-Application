@@ -6,10 +6,12 @@ import { sendSuccess } from "../../lib/response";
 import {
     getFeed,
     getFollowingBlogs,
+    searchBlogs,
+} from "../../services/blogFeedService";
+import {
     getPopularBlogs,
     getFeaturedBlogs as getFeaturedBlogsService,
-    searchBlogs,
-} from "../../services/blogService";
+} from "../../services/blogReadService";
 import type { IFeedQuery } from "../../types";
 
 export const getFeedController = asyncHandler<IAuthRequest>(async (req, res) => {

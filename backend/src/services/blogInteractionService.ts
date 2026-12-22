@@ -37,7 +37,7 @@ export const saveBlog = async ({ userId, blogId }: { userId: UserId; blogId: str
         throw AppError.notFound("Blog not found");
     }
 
-    if (user.saves.includes(new Types.ObjectId(blogId))) {
+    if (user.saves.some((id) => id.toString() === blogId)) {
         throw AppError.conflict("Blog already saved");
     }
 
@@ -65,7 +65,7 @@ export const unsaveBlog = async ({ userId, blogId }: { userId: UserId; blogId: s
         throw AppError.notFound("Blog not found");
     }
 
-    if (!user.saves.includes(new Types.ObjectId(blogId))) {
+    if (!user.saves.some((id) => id.toString() === blogId)) {
         throw AppError.conflict("Blog is not saved by this user");
     }
 

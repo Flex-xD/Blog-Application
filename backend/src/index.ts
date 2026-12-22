@@ -1,8 +1,10 @@
 import express from "express";
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
+import helmet from "helmet";
 import authRouter from "./routes/authRoutes";
 import connectDB from "./config/config";
+import { getTrustProxy, requireEnv } from "./config/env";
 import cors from "cors";
 import blogRouter from "./routes/blogRoutes";
 import LLMRouter from "./routes/LLMProcessing";
@@ -13,9 +15,13 @@ import { csrfOriginCheck } from "./middleware/csrfProtection";
 import { logger } from "./utils";
 
 dotenv.config();
+requireEnv(["MONGODB_URI", "JWT_SECRET"]);
 
 const port = process.env.PORT || 3000;
 const app = express();
+
+app.set("trust proxy", getTrustProxy());
+app.use(helmet());
 
 const allowedOrigins = (process.env.CLIENT_URL ?? 'http://localhost:5173')
     .split(',')

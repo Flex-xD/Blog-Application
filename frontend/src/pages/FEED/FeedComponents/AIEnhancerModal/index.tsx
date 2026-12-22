@@ -9,7 +9,7 @@ import {
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import useEnhanceContentMutation from '@/queries/blog/useEnhanceContentMutation';
-import { BlogFormContext } from '@/context';
+import { BlogFormContext } from '@/context/blogFormContext';
 
 interface CreateAIModalProps {
     show: boolean;

@@ -3,13 +3,10 @@ import type { IAuthRequest } from "../middleware/authMiddleware";
 import { AppError } from "../lib/AppError";
 import { asyncHandler } from "../lib/asyncHandler";
 import { sendSuccess } from "../lib/response";
-import {
-    getFollowSuggestions,
-    getPopularUserSuggestions,
-    getTrendingTopics,
-    searchUsers,
-    updateProfilePicture as updateProfilePictureService,
-} from "../services/socialService";
+import { getFollowSuggestions, getPopularUserSuggestions } from "../services/socialFollowService";
+import { updateProfilePicture as updateProfilePictureService } from "../services/socialProfileService";
+import { getTrendingTopics } from "../services/socialTrendingService";
+import { searchUsers } from "../services/socialSearchService";
 
 export const followSuggestionForUser = asyncHandler<IAuthRequest>(async (req, res) => {
     const { userId } = req;

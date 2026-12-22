@@ -89,7 +89,7 @@ const App = () => {
       try {
         await getUserData();
         useAppStore.getState().setIsAuthenticated(true);
-      } catch (error) {
+      } catch {
         useAppStore.getState().setIsAuthenticated(false);
       } finally {
         useAppStore.getState().setHydrated(true);

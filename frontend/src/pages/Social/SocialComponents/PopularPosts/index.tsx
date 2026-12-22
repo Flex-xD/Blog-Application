@@ -2,8 +2,6 @@ import usePopularBlogs from "@/queries/blog/usePopularBlogs";
 import { BlogCard } from "@/pages/NormalComponents/BlogCard";
 import * as React from "react";
 
-export { suggestedUsersForSocial, popularBlogs } from "./data";
-
 export const PopularPosts: React.FC = () => {
     const { data } = usePopularBlogs(1, 10);
 

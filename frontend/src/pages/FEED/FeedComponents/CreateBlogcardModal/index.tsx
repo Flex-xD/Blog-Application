@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Loader2, ImageIcon, Sparkles, X } from "lucide-react";
-import { BlogFormContext } from "@/context";
+import { BlogFormContext } from "@/context/blogFormContext";
 
 interface CreateBlogCardModalProps {
     show: boolean;

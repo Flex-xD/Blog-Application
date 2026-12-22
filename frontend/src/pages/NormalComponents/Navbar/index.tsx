@@ -31,8 +31,7 @@ const Navbar = () => {
     const searchInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
-        if (routeSearch !== term) setTerm(routeSearch);
-
+        setTerm(routeSearch);
     }, [routeSearch]);
 
     const onFeed = location.pathname === "/feed";

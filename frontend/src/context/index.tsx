@@ -1,15 +1,8 @@
 import usePostUserBlog from "@/queries/blog/usePostUserBlog";
 import type { BlogFormAction, BlogFormState } from "@/types";
-import { createContext, useCallback, useReducer } from "react";
+import { useCallback, useReducer } from "react";
 import { toast } from "sonner";
-
-type BlogFormContextType = {
-    blogForm: BlogFormState;
-    dispatch: React.Dispatch<BlogFormAction>;
-    handleImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
-    handleBlogPost: () => Promise<void>;
-    postBlogPending: boolean;
-};
+import { BlogFormContext } from "./blogFormContext";
 
 const initialBlogFormState: BlogFormState = {
     title: "",
@@ -32,8 +25,6 @@ const blogFormReducer = (state: BlogFormState, action: BlogFormAction): BlogForm
             return state;
     }
 };
-
-export const BlogFormContext = createContext<BlogFormContextType | undefined>(undefined);
 
 const BlogFormProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [blogForm, dispatch] = useReducer(blogFormReducer, initialBlogFormState);

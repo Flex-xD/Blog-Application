@@ -4,9 +4,10 @@ import type { ApiEnvelope } from "@/api/http";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import getErrorMessage from "@/utility/errorUtility";
 import { toast } from "sonner";
+import type { IBlog } from "@/types";
 
 interface DeleteBlogContext {
-    prevUserBlogs?: any[];
+    prevUserBlogs?: IBlog[];
 }
 
 const useDeleteBlogMutation = (blogId: string, userId: string, refreshFeed?: () => void) => {
@@ -20,9 +21,9 @@ const useDeleteBlogMutation = (blogId: string, userId: string, refreshFeed?: () 
         onMutate: async () => {
             await queryClient.cancelQueries({ queryKey: QUERY_KEYS.BLOGS.ALL });
 
-            const prevUserBlogs = queryClient.getQueryData<any[]>(QUERY_KEYS.BLOGS.BY_USER(userId));
+            const prevUserBlogs = queryClient.getQueryData<IBlog[]>(QUERY_KEYS.BLOGS.BY_USER(userId));
 
-            queryClient.setQueryData<any[]>(
+            queryClient.setQueryData<IBlog[]>(
                 QUERY_KEYS.BLOGS.BY_USER(userId),
                 (old) => (old ? old.filter((blog) => blog._id !== blogId) : [])
             );

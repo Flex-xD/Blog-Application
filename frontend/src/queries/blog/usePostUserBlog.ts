@@ -26,7 +26,7 @@ const usePostUserBlog = (refreshFeed?: () => void) => {
 
             return response;
         },
-        onSuccess: (data: any) => {
+        onSuccess: (data) => {
             const userId = data.data?.authorDetails?._id;
 
             if (!userId) {

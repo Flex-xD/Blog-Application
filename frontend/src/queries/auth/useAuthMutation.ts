@@ -18,7 +18,7 @@ const useAuthMutation = (isSignUp: boolean) => {
                 : await authApi.login(formData);
             return response;
         },
-        onSuccess: (data: any) => {
+        onSuccess: (data) => {
             if (!data?.success) {
                 toast.error(data?.msg || "Authentication failed");
                 return;

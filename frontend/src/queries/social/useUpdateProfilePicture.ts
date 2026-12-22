@@ -1,6 +1,7 @@
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { updateProfilePicture } from '@/api/social';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
 import { toast } from 'sonner';
 
 export const useUpdateProfilePicture = () => {
@@ -20,9 +21,15 @@ export const useUpdateProfilePicture = () => {
                 toast.error('Profile picture upload failed: No image data returned');
             }
         },
-        onError: (error: any) => {
+        onError: (error: unknown) => {
             console.error('Profile picture upload error:', error);
-            toast.error(error.response?.data?.msg || 'Failed to update profile picture');
+
+            const message =
+                axios.isAxiosError<{ msg?: string }>(error)
+                    ? error.response?.data?.msg
+                    : undefined;
+
+            toast.error(message || 'Failed to update profile picture');
         },
     });
 };

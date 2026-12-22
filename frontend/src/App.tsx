@@ -1,15 +1,20 @@
-import { useEffect, type JSX } from 'react';
+import { lazy, Suspense, useEffect, type JSX } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import HomePage from './pages/Home';
-import Auth from './pages/AUTH';
-import { UserProfilePage } from './pages/PROFILE';
-import { PublicProfilePage } from './pages/PROFILE/PublicProfile';
-import Feed from './pages/FEED';
-import Social from './pages/Social';
-import PostPage from './pages/POST';
 import WithAuth from './pages/AUTH/AuthComponents/WithAuthWrapper';
 import { useAppStore } from './store';
 import { getUserData } from './api/auth';
+
+const HomePage = lazy(() => import('./pages/Home'));
+const Auth = lazy(() => import('./pages/AUTH'));
+const UserProfilePage = lazy(() =>
+  import('./pages/PROFILE').then((module) => ({ default: module.UserProfilePage }))
+);
+const PublicProfilePage = lazy(() =>
+  import('./pages/PROFILE/PublicProfile').then((module) => ({ default: module.PublicProfilePage }))
+);
+const Feed = lazy(() => import('./pages/FEED'));
+const Social = lazy(() => import('./pages/Social'));
+const PostPage = lazy(() => import('./pages/POST'));
 
 interface IRoute {
   path: string;
@@ -18,6 +23,16 @@ interface IRoute {
   element: JSX.Element;
   redirectIfAuthenticated?: boolean;
 }
+
+const LoadingScreen = () => (
+  <div className="flex min-h-screen items-center justify-center">
+    <div
+      role="status"
+      aria-label="Loading"
+      className="size-8 animate-spin rounded-full border-2 border-border border-t-foreground"
+    />
+  </div>
+);
 
 const App = () => {
   const { isHydrated } = useAppStore();
@@ -85,37 +100,31 @@ const App = () => {
   }, []);
 
   if (!isHydrated) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div
-          role="status"
-          aria-label="Loading"
-          className="size-8 animate-spin rounded-full border-2 border-border border-t-foreground"
-        />
-      </div>
-    );
+    return <LoadingScreen />;
   }
 
   return (
     <BrowserRouter>
-      <Routes>
-        {routes.map((route) => (
-          <Route
-            key={route.path}
-            path={route.path}
-            element={
-              <WithAuth
-                isPrivate={route.isPrivate}
-                redirectTo={route.redirectTo}
-                redirectIfAuthenticated={route.redirectIfAuthenticated}
-              >
-                {route.element}
-              </WithAuth>
-            }
-          />
-        ))}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<LoadingScreen />}>
+        <Routes>
+          {routes.map((route) => (
+            <Route
+              key={route.path}
+              path={route.path}
+              element={
+                <WithAuth
+                  isPrivate={route.isPrivate}
+                  redirectTo={route.redirectTo}
+                  redirectIfAuthenticated={route.redirectIfAuthenticated}
+                >
+                  {route.element}
+                </WithAuth>
+              }
+            />
+          ))}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 };

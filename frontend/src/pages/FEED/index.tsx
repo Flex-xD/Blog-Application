@@ -21,7 +21,8 @@ type FeedPagination = UserFeedData["data"]["pagination"];
 
 const Feed = () => {
     const [activeTab, setActiveTab] = useState("for-you");
-    const isCreatingBlog = useAppStore.getState().isCreatingBlog;
+    const isCreatingBlog = useAppStore((state) => state.isCreatingBlog);
+    const setIsCreatingBlog = useAppStore((state) => state.setIsCreatingBlog);
     const [showCreateModal, setShowCreateModal] =
         useState(isCreatingBlog);
     const [showAIModal, setShowAIModal] = useState(false);
@@ -150,8 +151,11 @@ const Feed = () => {
     }, [activeTab, refreshFeed]);
 
     useEffect(() => {
-        setShowCreateModal(isCreatingBlog);
-    }, [isCreatingBlog]);
+        if (!isCreatingBlog) return;
+
+        setShowCreateModal(true);
+        setIsCreatingBlog(false);
+    }, [isCreatingBlog, setIsCreatingBlog]);
 
     const loadMore = useCallback(() => {
         if (activePending || activeError) return;

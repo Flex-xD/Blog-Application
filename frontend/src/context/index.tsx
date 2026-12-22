@@ -7,34 +7,35 @@ type BlogFormContextType = {
     blogForm: BlogFormState;
     dispatch: React.Dispatch<BlogFormAction>;
     handleImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
-    handleBlogPost: () => Promise<void>; 
+    handleBlogPost: () => Promise<void>;
     postBlogPending: boolean;
+};
+
+const initialBlogFormState: BlogFormState = {
+    title: "",
+    body: "",
+    selectedImage: null,
+    imagePreview: null,
+};
+
+const blogFormReducer = (state: BlogFormState, action: BlogFormAction): BlogFormState => {
+    switch (action.type) {
+        case "SET_TITLE":
+            return { ...state, title: action.payload };
+        case "SET_BODY":
+            return { ...state, body: action.payload };
+        case "SET_IMAGE":
+            return { ...state, selectedImage: action.payload.file, imagePreview: action.payload.preview };
+        case "RESET":
+            return initialBlogFormState;
+        default:
+            return state;
+    }
 };
 
 export const BlogFormContext = createContext<BlogFormContextType | undefined>(undefined);
 
 const BlogFormProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const initialBlogFormState: BlogFormState = {
-        title: "",
-        body: "",
-        selectedImage: null,
-        imagePreview: null,
-    };
-    const blogFormReducer = (state: BlogFormState, action: BlogFormAction): BlogFormState => {
-        switch (action.type) {
-            case "SET_TITLE":
-                return { ...state, title: action.payload };
-            case "SET_BODY":
-                return { ...state, body: action.payload };
-            case "SET_IMAGE":
-                return { ...state, selectedImage: action.payload.file, imagePreview: action.payload.preview };
-            case "RESET":
-                return initialBlogFormState;
-            default:
-                return state;
-        }
-    };
-    
     const [blogForm, dispatch] = useReducer(blogFormReducer, initialBlogFormState);
     const { mutateAsync: postBlog, isPending: postBlogPending } = usePostUserBlog();
 
@@ -59,7 +60,7 @@ const BlogFormProvider: React.FC<{ children: React.ReactNode }> = ({ children })
             dispatch({ type: "RESET" });
         } catch (error) {
             toast.error("Failed to post blog. Please try again.");
-            throw error; 
+            throw error;
         }
     }, [blogForm, postBlog]);
 
